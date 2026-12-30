@@ -297,7 +297,7 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
   <label>방 제목<input id="mk-title" maxlength="24" autocomplete="off" placeholder="비워 두면 자동으로 정해요"></label>
   <label>진행자 닉네임<input id="mk-name" maxlength="8" autocomplete="off" required placeholder="최대 8자"></label>
   <fieldset><legend>공개 설정</legend><div class="vis"><label><input type="radio" name="vis" value="0" checked>공개<small>누구나 바로 입장</small></label><label><input type="radio" name="vis" value="1">🔒 비공개<small>비밀번호로 입장</small></label></div></fieldset>
-  <label id="mk-pwl" hidden>비밀번호<input id="mk-pw" type="text" minlength="4" maxlength="20" autocomplete="off" placeholder="4~20자"></label>
+  <label id="mk-pwl" hidden>비밀번호<input id="mk-pw" type="text" minlength="8" maxlength="20" autocomplete="off" placeholder="글자와 숫자를 섞어 8자 이상"></label>
   <p class="err" id="mk-err" role="alert"></p><button class="btn">방 만들고 들어가기</button><a class="more" id="mk-more" href="./"></a></form></dialog>
 <!-- 로비: 방 들어가기 -->
 <dialog id="enter" class="form" aria-labelledby="en-t"><div class="dh"><h2 id="en-t">방 들어가기</h2><button type="button">닫기</button></div>
@@ -342,9 +342,11 @@ const firebaseConfig = {
   appId: "1:26305244597:web:da947ca70bab0f6cb33dfc"
 };
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
-const BEAT = 60000;      // 방장이 "아직 열려 있어요"를 알리는 간격
-const STALE = 150000;    // 이 시간 동안 소식이 없으면 목록에서 숨김
-const GAP = 6000;        // 인원·상태가 바뀔 때 최소 갱신 간격
+const BEAT = 180000;     // 방장이 "아직 열려 있어요"를 알리는 간격
+const STALE = 420000;    // 이 시간 동안 소식이 없으면 목록에서 숨김
+const GAP = 30000;       // 인원이 바뀔 때 최소 갱신 간격 (읽기 사용량을 아끼려고 모아서 보냄)
+const GAP_PLAY = 8000;   // 대기 중 ↔ 게임 중은 조금 더 빨리
+const REST = 600000;     // 10분 동안 손대지 않은 로비는 실시간 갱신을 쉼
 
 /* 게임별 연결 정보. 새 게임을 추가할 때는 여기에 한 줄을 더하고 보안 규칙의 게임 목록에도 추가
    key: 게임이 쓰는 저장 이름 / make·resume: 게임 첫 화면의 버튼 / read: 게임 상태 읽기 */
@@ -369,7 +371,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function keyOf(pw, salt){
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 200000 }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 async function lockCode(code, pw){
   const s = crypto.getRandomValues(new Uint8Array(16)), i = crypto.getRandomValues(new Uint8Array(12));
@@ -403,7 +405,7 @@ async function listen(){
   stop = () => {};
   try { await booted; } catch(e){ stop = null; listErr = '로비에 연결하지 못했어요. 새로고침해 주세요.'; return draw(); }
   if (HO || document.visibilityState !== 'visible'){ stop = null; return; }
-  stop = F.onSnapshot(F.query(F.collection(db, 'rooms'), F.where('at', '>', F.Timestamp.fromMillis(now() - STALE)), F.orderBy('at', 'desc'), F.limit(40)), s => {
+  stop = F.onSnapshot(F.query(F.collection(db, 'rooms'), F.where('at', '>', F.Timestamp.fromMillis(now() - STALE)), F.orderBy('at', 'desc'), F.limit(24)), s => {
     loaded = true; listErr = ''; rooms = s.docs.map(d => Object.assign(d.data(), { id: d.id })).filter(r => GAMES[r.game]); draw();
   }, e => { console.warn('[로비]', e.code, e.message); stop = null; listErr = '방 목록을 불러오지 못했어요. ' + why(e); draw(); });
 }
@@ -411,7 +413,7 @@ function unlisten(){ if (stop){ stop(); stop = null; } }
 const ms = t => t && t.toMillis ? t.toMillis() : now();
 function draw(){
   const L = $('lb-list'), a = rooms.filter(r => now() - ms(r.at) < STALE).sort((x, y) => x.play - y.play || ms(y.born) - ms(x.born));
-  $('lb-n').textContent = a.length ? a.length + '개' : '';
+  $('lb-n').textContent = resting ? '화면을 누르면 다시 갱신돼요' : a.length ? a.length + '개' : '';
   if (listErr || !loaded || !a.length){ L.replaceChildren(el('li', 'none', listErr || (loaded ? '아직 열린 방이 없어요. 위에서 게임을 골라 첫 방을 만들어 보세요.' : '방 목록을 불러오는 중…'))); return; }
   const focus = document.activeElement && document.activeElement.dataset.id, top = L.scrollTop;
   L.replaceChildren(...a.map(r => {
@@ -421,7 +423,9 @@ function draw(){
   }));
   L.scrollTop = top; if (focus){ const f = L.querySelector(`[data-id="${CSS.escape(focus)}"]`); if (f) f.focus(); }
 }
-setInterval(() => { if (loaded && !HO) draw(); }, 15000);
+setInterval(() => { if (loaded && !HO) draw(); if (stop && Date.now() - touched > REST){ unlisten(); resting = true; draw(); } }, 15000);
+let touched = Date.now(), resting = false;
+['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach(n => addEventListener(n, () => { touched = Date.now(); if (resting){ resting = false; listen(); } }, { passive: true }));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') listen(); else if (!HO) unlisten(); });
 
 /* ---------- 들어가기 ---------- */
@@ -449,16 +453,19 @@ const vis = () => { const p = $('mk').vis.value === '1'; $('mk-pwl').hidden = !p
 $('mk').vis.forEach(r => r.onchange = vis);
 $('mk').onsubmit = e => {
   e.preventDefault(); if (!chosen) return; const f = $('mk'), game = chosen, name = line($('mk-name').value, 8), priv = f.vis.value === '1', pw = $('mk-pw').value;
-  if (!name) return $('mk-err').textContent = '닉네임을 입력하세요.'; if (priv && pw.trim().length < 4) return $('mk-err').textContent = '비밀번호를 4자 이상 입력하세요.';
+  if (!name) return $('mk-err').textContent = '닉네임을 입력하세요.'; if (priv && pw.trim().length < 8) return $('mk-err').textContent = '비밀번호를 8자 이상 입력하세요.'; if (priv && /^\d+$/.test(pw)) return $('mk-err').textContent = '숫자만으로는 쉽게 풀려요. 글자를 섞어 주세요.';
   mem.set(localStorage, 'lobby_name', name); $('mk-pw').value = '';
-  hostOpen({ id: Array.from(crypto.getRandomValues(new Uint8Array(10)), x => x.toString(36).padStart(2, '0')).join(''), game, title: line($('mk-title').value, 24) || `${name}님의 ${GAMES[game].n}`, host: name, priv, pw: priv ? pw : '' });
+  hostOpen({ game, title: line($('mk-title').value, 24) || `${name}님의 ${GAMES[game].n}`, host: name, priv, pw: priv ? pw : '' });
 };
 
 /* ---------- 진행 중인 내 방 ---------- */
 let HO = null;   // 내가 연 방
+/* 방 데이터 지우기: 닫은 방의 기록(닉네임·점수·채팅)과 2시간 지난 기록을 이 브라우저에서 삭제 */
+function burn(g){ mem.set(localStorage, g.key + '_host_room', null); }
+function burnOld(){ Object.values(GAMES).forEach(g => { let at = 0; const v = mem.get(localStorage, g.key + '_host_room'); if (!v) return; try { at = JSON.parse(v).at || 0; } catch(e){} if (Date.now() - at > 2 * 3600000) burn(g); }); }
 const say = (t, retry) => { $('ho-s').textContent = t; $('ho-re').hidden = !retry; };
 function hostOpen(r, back){
-  HO = { r, st: null, up: false, busy: false, last: 0, sent: '', clicked: false, t0: Date.now() }; unlisten(); target = null;
+  HO = { r, nonce: crypto.randomUUID(), st: null, up: false, busy: false, last: 0, sent: '', clicked: false, t0: Date.now() }; unlisten(); target = null;
   history.replaceState({ host: 1 }, '', location.pathname); dispatchEvent(new Event('hashchange')); history.pushState({ host: 2 }, '', location.pathname);
   $('ho-t').textContent = (r.priv ? '🔒 ' : '') + r.title; say('방을 여는 중…'); $('hosting').hidden = false; document.body.classList.add('host-on');
   const g = GAMES[r.game], f = HO.f = el('iframe'); f.title = g.n; f.allow = 'autoplay; fullscreen; clipboard-write; screen-wake-lock; microphone'; f.src = g.url;
@@ -480,13 +487,16 @@ function hostTick(){
   mem.set(sessionStorage, 'lobby_host', JSON.stringify(h.r));
   const key = Math.min(s.n, g.max) + '|' + s.play, t = Date.now();
   if (h.bad || h.busy) return;
+  if (h.up && !mine(h)){ h.up = false; h.bad = true; return say('다른 탭에서 새 방을 열어서 이 방은 로비에서 내려갔어요. 게임은 계속할 수 있어요'); }
   if (!h.up) return push(true);
-  if (t - h.last > BEAT || (key !== h.sent && t - h.last > GAP)) push(false);
+  if (t - h.last > BEAT || (key !== h.sent && t - h.last > (key.split('|')[1] !== h.sent.split('|')[1] ? GAP_PLAY : GAP))) push(false);
 }
+const mine = h => mem.get(localStorage, 'lobby_live') === h.nonce;
 async function push(first){
   const h = HO, r = h.r, g = GAMES[r.game], n = Math.min(h.st.n, g.max), play = h.st.play; h.busy = true; h.last = Date.now(); if (first) say('로비에 올리는 중…');
   try {
     await within(booted, 15000); if (!h.uid) h.uid = await within(whoAmI(), 15000); if (HO !== h) return;
+    if (first) mem.set(localStorage, 'lobby_live', h.nonce); r.id = h.uid;   // 방 번호 = 내 익명 번호라서 한 브라우저에 방 하나만 올라감
     const ref = F.doc(db, 'rooms', r.id), at = F.serverTimestamp();
     if (first){
       if (r.priv && !r.lock) r.lock = await lockCode(r.code, r.pw);
@@ -504,22 +514,23 @@ async function push(first){
   } finally { h.busy = false; }
 }
 $('ho-re').onclick = () => { if (!HO) return; HO.bad = false; HO.up = false; HO.uid = null; say('로비에 올리는 중…'); };
-function drop(){ const h = HO; if (!h || !h.up) return; h.up = false; h.bad = true; F.deleteDoc(F.doc(db, 'rooms', h.r.id)).catch(() => {}); }
+function drop(){ const h = HO; if (!h || !h.up) return; h.up = false; h.bad = true; if (mine(h)) F.deleteDoc(F.doc(db, 'rooms', h.r.id)).catch(() => {}); }
 function hostClose(){
   const h = HO; if (!h) return; clearInterval(h.iv); drop(); HO = null; mem.set(sessionStorage, 'lobby_host', null);
-  try { h.f.contentWindow.onbeforeunload = null; } catch(e){} h.f.remove(); $('hosting').hidden = true; document.body.classList.remove('host-on'); listen();
+  try { h.f.contentWindow.onbeforeunload = null; } catch(e){} h.f.remove(); burn(GAMES[h.r.game]); $('hosting').hidden = true; document.body.classList.remove('host-on'); listen();
 }
 $('ho-x').onclick = () => { if (confirm('방을 닫을까요? 참가자 모두 연결이 끊겨요.')){ hostClose(); history.back(); } };
 addEventListener('popstate', () => { if (!HO) return; if (confirm('방을 닫을까요? 참가자 모두 연결이 끊겨요.')) hostClose(); else history.pushState({ host: 2 }, '', location.pathname); });
-// 오래 소식이 없는 방 청소 (방장 브라우저가 갑자기 꺼진 경우)
-async function sweep(){ try { const s = await F.getDocs(F.query(F.collection(db, 'rooms'), F.where('at', '<', F.Timestamp.fromMillis(now() - 15 * 60000)), F.limit(10))); s.docs.forEach(d => F.deleteDoc(d.ref).catch(() => {})); } catch(e){} }
+// 오래 소식이 없는 방 청소 (방장 브라우저가 갑자기 꺼진 경우). 누구든 로비를 열거나 방을 만들 때 실행
+async function sweep(){ try { const s = await F.getDocs(F.query(F.collection(db, 'rooms'), F.where('at', '<', F.Timestamp.fromMillis(now() - 11 * 60000)), F.limit(10))); s.docs.forEach(d => F.deleteDoc(d.ref).catch(() => {})); } catch(e){} }
 // 창을 닫으면 바로 목록에서 내림
-addEventListener('pagehide', () => { const h = HO; if (!h || !h.up) return; try { fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/rooms/${h.r.id}`, { method: 'DELETE', keepalive: true, headers: h.tok ? { Authorization: 'Bearer ' + h.tok } : {} }).catch(() => {}); } catch(e){} });
+addEventListener('pagehide', () => { const h = HO; if (!h || !h.up || !mine(h)) return; try { fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/rooms/${h.r.id}`, { method: 'DELETE', keepalive: true, headers: h.tok ? { Authorization: 'Bearer ' + h.tok } : {} }).catch(() => {}); } catch(e){} });
 
 /* ---------- 시작 ---------- */
 if (location.hash === '#enter' || location.hash === '#make') { history.replaceState(null, '', location.pathname); dispatchEvent(new Event('hashchange')); }
 let kept = null; try { kept = JSON.parse(mem.get(sessionStorage, 'lobby_host')); } catch(e){}
-if (kept && GAMES[kept.game]) hostOpen(kept, true); else listen();   // 방장이 새로고침하면 하던 방을 이어서 엶
+if (kept && GAMES[kept.game]) hostOpen(kept, true); else { listen(); booted.then(sweep, () => {}); }
+burnOld();   // 방장이 새로고침하면 하던 방을 이어서 엶
 </script>
 </body>
 </html>

@@ -163,7 +163,7 @@ canvas.tk{display:block;width:84px;height:75px}canvas.mini{width:46px;height:41p
 <body data-s="home">
 <canvas id="cv"></canvas>
 <div class="hud">
-  <div id="tl"><canvas id="mm" width="300" height="165" aria-label="작은 지도"></canvas><div id="menu"><button type="button" id="g-snd">소리</button><button type="button" id="g-help">방법</button><button type="button" id="g-full">전체 화면</button><button type="button" id="g-out">나가기</button></div></div>
+  <div id="tl"><canvas id="mm" width="300" height="165" aria-label="작은 지도"></canvas><div id="menu"><button type="button" id="g-snd">소리</button><button type="button" id="g-help">방법</button><button type="button" id="g-full">전체 화면</button><button type="button" id="g-mng" data-mng hidden>참가자 관리</button><button type="button" id="g-out">나가기</button></div></div>
   <div id="tc"><div id="wind" aria-label="바람"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="27" fill="#f8efd2" stroke="#1c2326" stroke-width="3.5"/><g id="warr"><path d="M60 25L79 40L60 55Z" fill="#e4472b" stroke="#1c2326" stroke-width="3" stroke-linejoin="round"/></g></svg><span id="wn">0</span></div><div id="tm">·</div><div id="wxb"></div></div>
   <ol id="ord" aria-label="발사 순서"></ol>
   <div id="ban" aria-live="polite"></div>
@@ -1442,14 +1442,15 @@ function hostRaw(c, d){ if (!d || typeof d !== 'object') return; if (d.t === 'jo
 function hostJoin(c, d){
   const name = String(d.name || '').trim().slice(0, 8), tok = String(d.tok || '').slice(0, 64), no = r => { try { c.send({ t: 'reject', r }); } catch(e){} setTimeout(() => { try { c.close(); } catch(e){} }, 400); };
   if (!name) return no('닉네임을 입력하세요.'); let p = tok ? H.ps.find(x => x.tok === tok) : null; const same = H.ps.find(x => x.name.toLowerCase() === name.toLowerCase());
+  { const ng = GUARD.check(d, tok, p, !p && same && !same.on && !same.bot ? same : null); if (ng) return no(ng); }
   if (!p && same && !same.on && !same.bot) p = same; if (same && same !== p) return no('이미 사용 중인 닉네임이에요.');
   const was = !!p; if (p){ const o = p.conn; p.conn = c; if (o && o !== c) try { o.close(); } catch(e){} p.on = true; p.seen = now(); p.tok = tok; autoOn(p, false); }
   else { if (H.ps.length >= MAXROOM) return no('방이 가득 찼어요.'); p = newP(name); p.tok = tok; p.conn = c; if (playing().length >= MAXP){ const b = !H.G && H.ps.find(x => x.bot && x.play); if (b) H.ps = H.ps.filter(x => x !== b); else p.play = false; } if (d.me) p.prof(d.me); p.seen = now(); H.ps.push(p); }
-  hsend(p, { t: 'welcome', id: p.id }); hsend(p, { t: 'chats', l: H.chat.slice(-15) }); lob(); if (H.G) hsend(p, full()); else if (was) hsend(p, { t: 'home' });
+  p.dev = String(d.dev || '').slice(0, 64); hsend(p, { t: 'welcome', id: p.id }); hsend(p, { t: 'chats', l: H.chat.slice(-15) }); lob(); if (H.G) hsend(p, full()); else if (was) hsend(p, { t: 'home' });
 }
 function autoOn(p, v){ const u = H.G && H.G.units.find(q => q.pid === p.id); if (u) u.auto = v; }
-function kick(id){ const p = hp(id); if (!p) return; hsend(p, { t: 'kicked' }); autoOn(p, true); const c = p.conn; setTimeout(() => { try { c && c.close(); } catch(e){} }, 300); H.ps = H.ps.filter(x => x !== p); lob(); }
-function lob(){ saveRoom(); bcast({ t: 'lob', code: H.code, solo: H.solo, cfg: H.cfg, busy: !!H.G, ps: H.ps.map(p => ({ id: p.id, name: p.name, team: p.team, play: p.play, on: p.on, bot: !!p.bot, local: !!p.local, tank: p.tank, tank2: p.tank2, xp: p.xp, win: p.win, items: p.items })) }); }
+function kick(id, nb){ const p = hp(id); if (!p) return; if (!nb) GUARD.banP(p); hsend(p, { t: 'kicked' }); autoOn(p, true); const c = p.conn; setTimeout(() => { try { c && c.close(); } catch(e){} }, 300); H.ps = H.ps.filter(x => x !== p); lob(); }
+function lob(){ saveRoom(); $('g-mng').hidden = H.solo; bcast({ t: 'lob', code: H.code, solo: H.solo, cfg: H.cfg, busy: !!H.G, ps: H.ps.map(p => ({ id: p.id, name: p.name, team: p.team, play: p.play, on: p.on, bot: !!p.bot, local: !!p.local, tank: p.tank, tank2: p.tank2, xp: p.xp, win: p.win, items: p.items })) }); }
 
 function hostMsg(p, d){
   const G = H.G, u = G && G.units.find(q => q.pid === p.id), my = u && G.phase === 'aim' && G.turn === u.id && !u.auto;
@@ -1592,12 +1593,12 @@ const lobMe = () => C.lob && C.lob.ps.find(p => p.id === C.me);
 /* ── 참가자 접속 ── */
 const P = { peer: null, conn: null, code: '', name: '', in: false, out: false, tries: 0, big: {} };
 function tok(){ let t = store.get('pog_tok'); if (!t){ t = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('pog_tok', t); } return t; }
-function join(code, name){ P.code = code; P.name = name; P.out = false; P.tries = 0; screenWait('방에 들어가는 중…'); dial(); }
+function join(code, name){ store.set('pog_name', name); P.code = code; P.name = name; P.out = false; P.tries = 0; screenWait('방에 들어가는 중…'); dial(); }
 function dial(){
   try { P.peer && P.peer.destroy(); } catch(e){} P.conn = null; P.big = {}; const peer = P.peer = new Peer(); let ok = false; const cur = () => P.peer === peer;
   const bad = r => { if (ok || !cur()) return; ok = true; clearTimeout(P.wt); if (P.in) return again(); try { peer.destroy(); } catch(e){} store.del('pog_room'); screenHome(P.code, r === 'peer-unavailable' ? '방을 찾을 수 없어요. 방 코드를 확인하거나 진행자의 방이 열려 있는지 확인하세요.' : r === 'timeout' ? '연결 시간이 초과됐어요. 네트워크를 확인하고 다시 시도하세요.' : '연결 오류가 났어요 (' + r + '). 잠시 후 다시 시도하세요.'); };
   clearTimeout(P.wt); P.wt = setTimeout(() => bad('timeout'), 15000);
-  peer.on('open', () => { const c = P.conn = peer.connect(PREFIX + P.code, { reliable: true, serialization: 'json' }); C.send = m => { if (c.open) try { c.send(m); } catch(e){} }; c.on('open', () => c.send({ t: 'join', name: P.name, tok: tok(), me: ME })); c.on('data', d => { if (!cur()) return; if (d && (d.t === 'welcome' || d.t === 'reject')){ ok = true; clearTimeout(P.wt); } if (d && d.t === '#'){ const b = P.big[d.id] || (P.big[d.id] = []); b[d.i] = d.d; if (b.filter(x => x != null).length === d.n){ delete P.big[d.id]; clientMsg(JSON.parse(b.join(''))); } } else clientMsg(d); }); c.on('close', () => { if (cur()) again(); }); });
+  peer.on('open', () => { const c = P.conn = peer.connect(PREFIX + P.code, { reliable: true, serialization: 'json' }); C.send = m => { if (c.open) try { c.send(m); } catch(e){} }; c.on('open', () => c.send({ t: 'join', name: P.name, tok: tok(), dev: GUARD.dev(), me: ME })); c.on('data', d => { if (!cur()) return; if (d && (d.t === 'welcome' || d.t === 'reject')){ ok = true; clearTimeout(P.wt); } if (d && d.t === '#'){ const b = P.big[d.id] || (P.big[d.id] = []); b[d.i] = d.d; if (b.filter(x => x != null).length === d.n){ delete P.big[d.id]; clientMsg(JSON.parse(b.join(''))); } } else clientMsg(d); }); c.on('close', () => { if (cur()) again(); }); });
   peer.on('error', e => bad(e.type));
 }
 setInterval(() => { if (P.in && !P.out) C.send({ t: 'ping' }); }, 3000);
@@ -1890,7 +1891,7 @@ function screenLobby(){
     ${T ? `<div class="spec">${tcv(T.id, 'big')}<div><h3>${T.n} <em class="ty ty-${T.ty}">${ARMOR[T.ty]}</em></h3><p>${T.tip}</p>${bar('체력', (T.hp + (T.sh || 0)) / 1150, T.sh ? T.hp + '+' + T.sh : T.hp)}${bar('이동', T.mv / 115, T.mv)}<div class="stat"><span>각도</span><b>${T.a[0]}°~${T.a[1]}°</b><span>${ATK[T.at][0]} 공격: ${ATK[T.at][1]}에 강함</span></div></div><ol>${T.s.map((s, i) => `<li><canvas data-wp="${T.id}:${i}" width="336" height="184"></canvas><div><h4><em>${['1번', '2번', '필살'][i]}</em>${s.n}</h4><p>${s.t}</p><p class="use">${TIPS[T.id][i]}</p>${nums(s, T)}</div></li>`).join('')}</ol></div>` : `<div class="spec rnd"><div><h3>랜덤</h3><p>시작할 때 아무 탱크나 골라 드려요. 아주 가끔, 고를 수 없는 <b>히든 탱크</b>가 나타나요!</p></div><div class="hid">${HIDDEN.map(h => `<div>${tcv(h.id, 'big sil')}<b>${h.odds * 100}%</b><span>${h.s[2].n}의 주인</span></div>`).join('')}</div></div>`}`
   : `<p class="hint">${SLOTS}칸까지 챙길 수 있어요. 한 차례에 하나씩, 한 번 쓰면 없어져요. 지금 ${used}칸 사용 중</p><div class="pack">${ME.items.map((k, i) => `<button type="button" data-rm="${i}" class="sl${ITEMS[k].sl}" title="빼기">${icon(k)}<b>×</b></button>`).join('')}${'<i></i>'.repeat(SLOTS - used)}</div><div class="ilist">${Object.keys(ITEMS).map(k => `<button type="button" data-add="${k}" class="${used + ITEMS[k].sl > SLOTS ? 'full' : ''}">${icon(k)}<span><b>${ITEMS[k].n}</b>${ITEMS[k].t}<i class="use">${ITEMS[k].u}</i></span><small>${ITEMS[k].sl}칸<br>딜레이 +${ITEMS[k].dl}</small></button>`).join('')}</div>`;
   const why = host ? whyNot() : '';
-  const sc = ui.scrollTop; ui.innerHTML = `<main class="lobby"><header>${LOGO}<div class="who">${badge(ME.xp)}<b>${esc(me.name || '')}</b><span class="gold">경험치 ${ME.xp}</span><button type="button" class="s" data-snd>${SND.S.bgm && SND.S.vol > 0 ? '소리' : '음악 꺼짐'}</button><button type="button" class="s" data-help>게임 방법</button><button type="button" class="s" data-out>나가기</button></div></header>
+  const sc = ui.scrollTop; ui.innerHTML = `<main class="lobby"><header>${LOGO}<div class="who">${badge(ME.xp)}<b>${esc(me.name || '')}</b><span class="gold">경험치 ${ME.xp}</span><button type="button" class="s" data-snd>${SND.S.bgm && SND.S.vol > 0 ? '소리' : '음악 꺼짐'}</button><button type="button" class="s" data-help>게임 방법</button>${host && !L.solo ? '<button type="button" class="s" data-mng>참가자 관리</button>' : ''}<button type="button" class="s" data-out>나가기</button></div></header>
   <section class="tin room">${host && !L.solo ? `<div class="inv"><div class="qr" id="qr"></div><div><span>방 코드</span><strong>${esc(L.code)}</strong><button type="button" class="s" data-copy="${esc(url)}">초대 링크 복사</button></div></div>` : L.solo ? '<h2>혼자 연습</h2>' : `<h2>방 ${esc(P.code)}</h2>`}
     ${ffa ? `<div class="teams one"><div class="team"><h3>개인전 <small>${inG.length}명</small></h3><ul>${inG.map(row).join('') || '<li class="none">비어 있어요</li>'}</ul></div></div>` : `<div class="teams">${col(0)}${col(1)}</div>`}
     ${spect.length ? `<p class="hint">관전: ${spect.map(p => esc(p.name)).join(', ')}</p>` : ''}
@@ -1930,4 +1931,57 @@ $('g-snd').onclick = sndMenu; sndLabel(); $('g-help').onclick = helpMenu; $('g-o
 addEventListener('load', () => { R.size(); }); R.size();
 (document.fonts && document.fonts.ready || Promise.resolve()).then(() => conDirty = true);
 { const q = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); screenHome(q); if (q && store.get('pog_room') === q && store.get('pog_name') && typeof Peer !== 'undefined') join(q, store.get('pog_name')); else if (!q && reloaded() && savedRoom() && store.get(ROOM_KEY) === savedRoom().code && typeof Peer !== 'undefined') hostOpen(false, '', savedRoom()); requestAnimationFrame(frame); }
+/* ============================================================
+   참가자 관리 (모든 게임 공통): 입장 잠그기 · 내보내고 차단 · 끊긴 자리 승인
+   차단은 기기 번호와 접속 번호로 막습니다. 다른 브라우저로 오면 뚫릴 수 있으니 그때는 입장 잠그기를 쓰세요.
+   ============================================================ */
+const GUARD = (() => {
+  const G = { code: '', lock: false, ban: [], pass: {}, ask: [], open: false };
+  const es = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const st = (f, k, v) => { try { return v === undefined ? f().getItem(k) : f().setItem(k, v); } catch(e){ return null; } };
+  function dev(){ const L = () => localStorage; let d = st(L, 'bb_dev'); if (!d){ d = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join(''); st(L, 'bb_dev', d); } return d; }
+  function save(){ st(() => sessionStorage, 'bb_guard', JSON.stringify({ code: G.code, lock: G.lock, ban: G.ban })); }
+  function sync(){ if (G.code === H.code) return; let o = null; try { o = JSON.parse(st(() => sessionStorage, 'bb_guard')); } catch(e){} const same = o && o.code === H.code; Object.assign(G, { code: H.code, lock: same && !!o.lock, ban: same ? o.ban || [] : [], pass: {}, ask: [] }); }
+  // 입장 검사. known: 접속 번호가 같은 사람 / seat: 같은 닉네임인데 끊겨 있는 자리. 거절할 이유를 돌려줌
+  function check(d, tok, known, seat){
+    sync(); const id = String(d.dev || '').slice(0, 64), name = String(d.name || '').trim().slice(0, 10);
+    if (G.ban.some(b => (id && b.dev === id) || (tok && b.tok === tok))) return '진행자가 이 방에 들어오지 못하게 했어요.';
+    if (known) return '';
+    if (seat){
+      if (id && seat.dev === id) return ''; if (G.pass[seat.id] === tok && tok){ delete G.pass[seat.id]; return ''; }
+      if (!G.ask.some(a => a.pid === seat.id && a.tok === tok)){ G.ask.push({ pid: seat.id, tok, name, at: Date.now() }); if (G.ask.length > 5) G.ask.shift(); cards(); }
+      return '같은 닉네임의 자리가 있어서 진행자에게 확인을 요청했어요. 본인이면 잠시 뒤 다시 입장을 누르고, 처음이면 다른 닉네임을 쓰세요.';
+    }
+    return G.lock ? '진행자가 입장을 잠갔어요. 다음에 참여해 주세요.' : '';
+  }
+  function ban(p){ sync(); if (!p || (!p.dev && !p.token && !p.tok)) return; G.ban.push({ dev: p.dev || '', tok: p.token || p.tok || '', name: p.name }); if (G.ban.length > 100) G.ban.shift(); save(); }
+  const ps = () => (H.players || H.ps || []).filter(p => !p.bot && !p.local && !p.left && !(p.conn && p.conn.local));
+  function box(id, css){ let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.style.cssText = 'position:fixed;z-index:90;background:#1c2320;color:#f3eee2;border:2px solid #f3eee2;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5);font:500 15px/1.45 "Gothic A1","Gowun Dodum","Malgun Gothic",sans-serif;text-align:left;' + css; document.body.appendChild(e); e.addEventListener('click', act); } return e; }
+  const btn = (a, v, t, on) => `<button type="button" data-ga="${a}" data-gv="${es(v)}" style="all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:5px 12px;border-radius:6px;font:700 14px/1.6 inherit;font-weight:700;white-space:nowrap;background:${on ? '#f5c518' : '#3a4540'};color:${on ? '#171917' : '#f3eee2'}">${t}</button>`;
+  const row = (l, r) => `<div style="display:flex;align-items:center;gap:8px;padding:5px 0"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</span>${r}</div>`;
+  let last = '';
+  function panel(){
+    const e = box('g-panel', 'right:14px;top:60px;width:min(340px,calc(100vw - 28px));max-height:76vh;overflow:auto;padding:14px 16px;'); e.style.display = G.open ? 'block' : 'none'; if (!G.open){ last = ''; return; } sync();
+    const l = ps(), h = `<div style="display:flex;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:18px">참가자 관리</b>${btn('close', '', '닫기')}</div>` + row(G.lock ? '<b>입장 잠김</b> · 새로 못 들어와요' : '입장 열림', btn('lock', '', G.lock ? '잠금 풀기' : '입장 잠그기', !G.lock))
+      + `<div style="border-top:1px solid #55605a;margin:8px 0 4px"></div>` + (l.map(p => row(es(p.name), btn('ban', p.id, '내보내고 차단'))).join('') || '<div style="opacity:.75;padding:6px 0">아직 참가자가 없어요</div>')
+      + (G.ban.length ? `<div style="border-top:1px solid #55605a;margin:8px 0 4px;padding-top:6px;opacity:.8">차단한 사람</div>` + G.ban.map((b, i) => row(es(b.name), btn('free', i, '차단 풀기'))).join('') : '');
+    if (h !== last){ last = h; e.innerHTML = h; }
+  }
+  function cards(){
+    G.ask = G.ask.filter(a => Date.now() - a.at < 90000); const e = box('g-ask', 'right:14px;bottom:110px;width:min(340px,calc(100vw - 28px));padding:12px 16px;'); e.style.display = G.ask.length ? 'block' : 'none';
+    e.innerHTML = G.ask.map((a, i) => `<div style="padding:4px 0"><div><b>${es(a.name)}</b>님이 다른 기기에서 다시 들어오려고 해요. 본인이 맞나요?</div><div style="display:flex;gap:8px;margin-top:8px">${btn('yes', i, '맞아요, 허용', true)}${btn('no', i, '아니요')}</div></div>`).join('');
+  }
+  function act(ev){
+    const b = ev.target.closest('[data-ga]'); if (!b) return; const a = b.dataset.ga, v = b.dataset.gv;
+    if (a === 'close') G.open = false; else if (a === 'lock'){ sync(); G.lock = !G.lock; save(); }
+    else if (a === 'free'){ G.ban.splice(+v, 1); save(); }
+    else if (a === 'ban'){ const p = ps().find(x => String(x.id) === v); if (p && confirm(`${p.name}님을 내보내고 다시 못 들어오게 할까요?`)){ ban(p); G.kick(p); } }
+    else if (a === 'yes' || a === 'no'){ const q = G.ask.splice(+v, 1)[0]; if (q && a === 'yes') G.pass[q.pid] = q.tok; cards(); }
+    panel();
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-mng]')){ G.open = !G.open; panel(); } });
+  setInterval(() => { if (G.open) panel(); if (G.ask.length && G.ask.some(a => Date.now() - a.at > 90000)) cards(); }, 1000);
+  return Object.assign(G, { dev, check, banP: ban });
+})();
+GUARD.kick = p => kick(p.id, 1);
 </script></body></html>

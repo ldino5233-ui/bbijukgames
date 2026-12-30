@@ -806,7 +806,9 @@ function restoreRoom(s){
   H.players.forEach(p => { p.conn = null; p.online = false; });
   if (H.phase === 'speaking') H.speakAt = Date.now();
 }
-function hsend(p, msg){ if (p.conn && p.conn.open){ try { p.conn.send(msg); } catch(e){} } }
+function hsend(p, msg){
+  if (msg.t === 'chatlog' && msg.list.length > 10){ hsend(p, { t: 'chatlog', list: msg.list.slice(0, 10) }); msg.list.slice(10).forEach(m => hsend(p, m)); return; }   // 한 번에 16KB까지만 보낼 수 있어서 나눠 보냄
+  if (p.conn && p.conn.open){ try { p.conn.send(msg); } catch(e){} } }
 
 function publicState(){
   const ph = H.phase;
@@ -886,6 +888,7 @@ function hostJoin(conn, d){
   if (!name) return reject('닉네임을 입력하세요.');
   let p = token ? H.players.find(x => x.token === token) : null;
   const same = H.players.find(x => x.name.toLowerCase() === name.toLowerCase());
+  { const no = GUARD.check(d, token, p, !p && same && !same.online ? same : null); if (no) return reject(no); }
   if (!p && same && !same.online){ p = same; p.token = token; }          // 연결이 끊긴 사람이 같은 닉네임으로 다시 들어옴
   if (p){
     if (same && same !== p) return reject('이미 사용 중인 닉네임이에요.');
@@ -899,6 +902,7 @@ function hostJoin(conn, d){
     p = { id: 'p' + (H.nextId++), name, token, conn, online: true, seen: Date.now(), score: 0, roleMsg: null };
     H.players.push(p);
   }
+  p.dev = String(d.dev || '').slice(0, 64);
   hsend(p, { t: 'welcome', id: p.id, name: p.name, code: H.code });
   hsend(p, { t: 'chatlog', list: H.chat });
   if (H.phase !== 'lobby' && H.roundIds.includes(p.id) && p.roleMsg) hsend(p, p.roleMsg);
@@ -910,8 +914,8 @@ function onHostClose(conn){
 }
 function hostKick(id){
   const p = H.players.find(x => x.id === id); if (!p) return;
-  if (!confirm(`${p.name}님을 내보낼까요?`)) return;
-  hsend(p, { t: 'kicked' });
+  if (!confirm(`${p.name}님을 내보낼까요? 다시 들어오게 하려면 참가자 관리에서 차단을 풀어 주세요.`)) return;
+  GUARD.banP(p); hsend(p, { t: 'kicked' });
   const c = p.conn; p.conn = null;
   setTimeout(() => { try { c && c.close(); } catch(e){} }, 300);
   H.players = H.players.filter(x => x !== p);
@@ -1062,7 +1066,7 @@ function buildHostSkeleton(){
   app.innerHTML = `<div id="h-root">
     <header class="topbar">
       <div class="brand"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h44a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H30L18 54V44h-8a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4z" stroke="#f5c518" stroke-width="3.5"/><path d="M13 29h8l3-7 5 15 4-20 4 18 3-6h11" stroke="#ff5a3c" stroke-width="3"/></svg>라이어 게임 <span class="tag">진행자</span></div>
-      <div class="top-right"><span class="muted small">방 코드</span><b class="code-pill">${H.code}</b><span class="snd"><button id="h-bgm" class="small-btn"></button><button id="h-sfx" class="small-btn"></button><input type="range" id="h-vol" min="0" max="100" title="볼륨"><button id="h-phone" class="small-btn" title="켜면 참가자 휴대폰에서도 효과음이 나요 (한 공간에서 할 때는 끄는 걸 추천)"></button></span><button id="h-qrbtn" class="small-btn">참가 QR</button></div>
+      <div class="top-right"><span class="muted small">방 코드</span><b class="code-pill">${H.code}</b><span class="snd"><button id="h-bgm" class="small-btn"></button><button id="h-sfx" class="small-btn"></button><input type="range" id="h-vol" min="0" max="100" title="볼륨"><button id="h-phone" class="small-btn" title="켜면 참가자 휴대폰에서도 효과음이 나요 (한 공간에서 할 때는 끄는 걸 추천)"></button></span><button id="h-qrbtn" class="small-btn">참가 QR</button><button class="small-btn" type="button" data-mng>참가자 관리</button></div>
     </header>
     <div class="host-grid">
       <main id="h-main"></main>
@@ -1305,7 +1309,7 @@ function getToken(){
 function psend(msg){ if (P.conn && P.conn.open){ try { P.conn.send(msg); } catch(e){} } }
 
 function playerJoin(code, name){
-  P.code = code; P.name = name; P.kicked = false; P.retries = 0;
+  store.set('liar_name', name); P.code = code; P.name = name; P.kicked = false; P.retries = 0;
   if (!P.joined) renderConnecting('방에 연결하는 중...');
   connectPlayer();
 }
@@ -1320,7 +1324,7 @@ function connectPlayer(){
   peer.on('open', () => {
     const conn = peer.connect(PREFIX + P.code, { reliable: true, serialization: 'json' });
     P.conn = conn;
-    conn.on('open', () => psend({ t: 'join', name: P.name, token: getToken() }));
+    conn.on('open', () => psend({ t: 'join', name: P.name, token: getToken(), dev: GUARD.dev() }));
     conn.on('data', d => {
       if (d && (d.t === 'welcome' || d.t === 'reject')){ settled = true; clearTimeout(P.welcomeTimer); }
       onPlayerData(d);
@@ -1618,6 +1622,59 @@ document.addEventListener('visibilitychange', () => {
   else if (!room && reloaded() && savedRoom() && store.get(ROOM_KEY) === savedRoom().H.code && typeof Peer !== 'undefined') startHost(savedRoom());
   else renderHome(room);
 })();
+/* ============================================================
+   참가자 관리 (모든 게임 공통): 입장 잠그기 · 내보내고 차단 · 끊긴 자리 승인
+   차단은 기기 번호와 접속 번호로 막습니다. 다른 브라우저로 오면 뚫릴 수 있으니 그때는 입장 잠그기를 쓰세요.
+   ============================================================ */
+const GUARD = (() => {
+  const G = { code: '', lock: false, ban: [], pass: {}, ask: [], open: false };
+  const es = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const st = (f, k, v) => { try { return v === undefined ? f().getItem(k) : f().setItem(k, v); } catch(e){ return null; } };
+  function dev(){ const L = () => localStorage; let d = st(L, 'bb_dev'); if (!d){ d = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join(''); st(L, 'bb_dev', d); } return d; }
+  function save(){ st(() => sessionStorage, 'bb_guard', JSON.stringify({ code: G.code, lock: G.lock, ban: G.ban })); }
+  function sync(){ if (G.code === H.code) return; let o = null; try { o = JSON.parse(st(() => sessionStorage, 'bb_guard')); } catch(e){} const same = o && o.code === H.code; Object.assign(G, { code: H.code, lock: same && !!o.lock, ban: same ? o.ban || [] : [], pass: {}, ask: [] }); }
+  // 입장 검사. known: 접속 번호가 같은 사람 / seat: 같은 닉네임인데 끊겨 있는 자리. 거절할 이유를 돌려줌
+  function check(d, tok, known, seat){
+    sync(); const id = String(d.dev || '').slice(0, 64), name = String(d.name || '').trim().slice(0, 10);
+    if (G.ban.some(b => (id && b.dev === id) || (tok && b.tok === tok))) return '진행자가 이 방에 들어오지 못하게 했어요.';
+    if (known) return '';
+    if (seat){
+      if (id && seat.dev === id) return ''; if (G.pass[seat.id] === tok && tok){ delete G.pass[seat.id]; return ''; }
+      if (!G.ask.some(a => a.pid === seat.id && a.tok === tok)){ G.ask.push({ pid: seat.id, tok, name, at: Date.now() }); if (G.ask.length > 5) G.ask.shift(); cards(); }
+      return '같은 닉네임의 자리가 있어서 진행자에게 확인을 요청했어요. 본인이면 잠시 뒤 다시 입장을 누르고, 처음이면 다른 닉네임을 쓰세요.';
+    }
+    return G.lock ? '진행자가 입장을 잠갔어요. 다음에 참여해 주세요.' : '';
+  }
+  function ban(p){ sync(); if (!p || (!p.dev && !p.token && !p.tok)) return; G.ban.push({ dev: p.dev || '', tok: p.token || p.tok || '', name: p.name }); if (G.ban.length > 100) G.ban.shift(); save(); }
+  const ps = () => (H.players || H.ps || []).filter(p => !p.bot && !p.local && !p.left && !(p.conn && p.conn.local));
+  function box(id, css){ let e = document.getElementById(id); if (!e){ e = document.createElement('div'); e.id = id; e.style.cssText = 'position:fixed;z-index:90;background:#1c2320;color:#f3eee2;border:2px solid #f3eee2;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5);font:500 15px/1.45 "Gothic A1","Gowun Dodum","Malgun Gothic",sans-serif;text-align:left;' + css; document.body.appendChild(e); e.addEventListener('click', act); } return e; }
+  const btn = (a, v, t, on) => `<button type="button" data-ga="${a}" data-gv="${es(v)}" style="all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:5px 12px;border-radius:6px;font:700 14px/1.6 inherit;font-weight:700;white-space:nowrap;background:${on ? '#f5c518' : '#3a4540'};color:${on ? '#171917' : '#f3eee2'}">${t}</button>`;
+  const row = (l, r) => `<div style="display:flex;align-items:center;gap:8px;padding:5px 0"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l}</span>${r}</div>`;
+  let last = '';
+  function panel(){
+    const e = box('g-panel', 'right:14px;top:60px;width:min(340px,calc(100vw - 28px));max-height:76vh;overflow:auto;padding:14px 16px;'); e.style.display = G.open ? 'block' : 'none'; if (!G.open){ last = ''; return; } sync();
+    const l = ps(), h = `<div style="display:flex;align-items:center;margin-bottom:8px"><b style="flex:1;font-size:18px">참가자 관리</b>${btn('close', '', '닫기')}</div>` + row(G.lock ? '<b>입장 잠김</b> · 새로 못 들어와요' : '입장 열림', btn('lock', '', G.lock ? '잠금 풀기' : '입장 잠그기', !G.lock))
+      + `<div style="border-top:1px solid #55605a;margin:8px 0 4px"></div>` + (l.map(p => row(es(p.name), btn('ban', p.id, '내보내고 차단'))).join('') || '<div style="opacity:.75;padding:6px 0">아직 참가자가 없어요</div>')
+      + (G.ban.length ? `<div style="border-top:1px solid #55605a;margin:8px 0 4px;padding-top:6px;opacity:.8">차단한 사람</div>` + G.ban.map((b, i) => row(es(b.name), btn('free', i, '차단 풀기'))).join('') : '');
+    if (h !== last){ last = h; e.innerHTML = h; }
+  }
+  function cards(){
+    G.ask = G.ask.filter(a => Date.now() - a.at < 90000); const e = box('g-ask', 'right:14px;bottom:110px;width:min(340px,calc(100vw - 28px));padding:12px 16px;'); e.style.display = G.ask.length ? 'block' : 'none';
+    e.innerHTML = G.ask.map((a, i) => `<div style="padding:4px 0"><div><b>${es(a.name)}</b>님이 다른 기기에서 다시 들어오려고 해요. 본인이 맞나요?</div><div style="display:flex;gap:8px;margin-top:8px">${btn('yes', i, '맞아요, 허용', true)}${btn('no', i, '아니요')}</div></div>`).join('');
+  }
+  function act(ev){
+    const b = ev.target.closest('[data-ga]'); if (!b) return; const a = b.dataset.ga, v = b.dataset.gv;
+    if (a === 'close') G.open = false; else if (a === 'lock'){ sync(); G.lock = !G.lock; save(); }
+    else if (a === 'free'){ G.ban.splice(+v, 1); save(); }
+    else if (a === 'ban'){ const p = ps().find(x => String(x.id) === v); if (p && confirm(`${p.name}님을 내보내고 다시 못 들어오게 할까요?`)){ ban(p); G.kick(p); } }
+    else if (a === 'yes' || a === 'no'){ const q = G.ask.splice(+v, 1)[0]; if (q && a === 'yes') G.pass[q.pid] = q.tok; cards(); }
+    panel();
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-mng]')){ G.open = !G.open; panel(); } });
+  setInterval(() => { if (G.open) panel(); if (G.ask.length && G.ask.some(a => Date.now() - a.at > 90000)) cards(); }, 1000);
+  return Object.assign(G, { dev, check, banP: ban });
+})();
+GUARD.kick = p => { hsend(p, { t: 'kicked' }); hostLeave(p); };
 </script>
 </body>
 </html>

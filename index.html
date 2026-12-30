@@ -112,24 +112,13 @@ h1{font-family:"Black Han Sans",var(--body);font-weight:400;font-size:clamp(44px
 .cat p{color:#5f5146;font-weight:500}
 .cat .facts li{background:#efe7dc;color:#4a3d33}
 .cat .open{background:#ff6b35;color:#1b120d}
-/* 카테고리: 탁자 위에 쌓인 게임 상자 옆면 */
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:end}
-.pile{display:flex;flex-direction:column;justify-content:flex-end;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
-.pile:focus-visible{outline:3px solid var(--chalk);outline-offset:10px}
-.pile .name{font-family:"Black Han Sans",var(--body);font-size:clamp(36px,4.2vw,50px);line-height:1.05}
-.pile .desc{font-size:15px;color:var(--chalk-dim);margin:4px 0 20px;word-break:keep-all}
-.spines{display:block;filter:drop-shadow(0 18px 16px rgba(0,0,0,.4))}
 .sp{display:flex;align-items:center;height:76px;padding:0 20px;border-radius:5px;font-family:"Black Han Sans",var(--body);font-size:27px;white-space:nowrap;box-shadow:inset 0 -9px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.18);transition:transform .22s ease}
-.sp:nth-child(1){transform:translateX(8px) rotate(-.7deg)}.sp:nth-child(2){transform:translateX(-5px) rotate(.5deg)}.sp:nth-child(3){transform:translateX(3px)}
-.pile:hover .sp:nth-child(1){transform:translate(12px,-14px) rotate(-1.6deg)}.pile:hover .sp:nth-child(2){transform:translate(-8px,-6px) rotate(1deg)}
 .sp.s-liar,.room.s-liar{background:#2a2f2c;color:var(--liar-tape);border-left:16px solid var(--liar-tape)}
 .sp.s-maf,.room.s-maf{background:var(--maf-night);color:var(--maf-moon);font-family:"Hahmlet",serif;font-weight:800;border-left:16px solid var(--maf-red)}
 .sp.s-kart,.room.s-kart{background:#fff1d6;color:#d63d18;border-left:16px solid #d63d18}
 .sp.s-can,.room.s-can{background:#1f7a76;color:#f2b52e;border-left:16px solid #1c2326}
 .sp.s-alk,.room.s-alk{background:#d49c55;color:#2b1a0c;border-left:16px solid #2b1a0c}
 .sp.s-cat,.room.s-cat{background:#fffdf8;color:#2b2420;font-family:"Jua",var(--body);border-left:16px solid #ff6b35}
-.pick{display:block;margin-top:18px;padding:12px;border:2px solid var(--chalk);border-radius:6px;text-align:center;font-weight:800}
-.pile:hover .pick{background:var(--chalk);color:var(--felt-dark)}
 /* 팝업: 고른 카테고리의 게임 상자 */
 dialog{width:min(1120px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:24px 28px 40px;border:10px solid var(--rail);border-radius:12px;background:var(--felt-dark);color:var(--chalk);overflow:auto;overscroll-behavior:contain}
 dialog.n1{width:min(430px,calc(100vw - 28px))}dialog.n2{width:min(780px,calc(100vw - 28px))}
@@ -142,19 +131,18 @@ dialog[open]{animation:pop .22s ease-out}@keyframes pop{from{transform:translate
 dialog .shelf{grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
 dialog .shelf .box:nth-child(1){transform:rotate(-.8deg)}dialog .shelf .box:nth-child(2){transform:rotate(.7deg)}dialog .shelf .box:nth-child(3){transform:rotate(-.5deg)}
 dialog .shelf .box:hover,dialog .shelf .box:focus-visible{transform:translateY(-5px)}
-@media (max-width:820px){.cats{grid-template-columns:1fr;gap:46px}.sp{height:62px;font-size:24px}dialog{padding:16px 16px 30px;border-width:7px}.box{min-height:0}}
-@media (prefers-reduced-motion:reduce){.sp{transition:none}dialog[open]{animation:none}}
+@media (max-width:820px){dialog{padding:16px 16px 30px;border-width:7px}.box{min-height:0}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 /* ===== 실시간 로비 ===== */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:start;max-width:none;margin-bottom:54px}
-.hero .lead{margin-bottom:0}
-.lobby{background:rgba(10,28,20,.55);border:2px dashed rgba(243,238,226,.3);border-radius:10px;padding:18px}
+.lobby{background:rgba(10,28,20,.55);border:2px dashed rgba(243,238,226,.3);border-radius:10px;padding:20px;min-height:210px}
 .lb-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .lb-h h2{margin:0;font-family:"Black Han Sans",var(--body);font-weight:400;font-size:28px;line-height:1.1}
 .lb-h small{font:700 14px var(--body);color:var(--chalk-dim);margin-left:6px}
 .btn{min-height:46px;padding:0 18px;border:0;border-radius:6px;background:#f5c518;color:#171917;font:800 16px var(--body);cursor:pointer;white-space:nowrap}
 .btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.5;cursor:default}.btn:focus-visible,.room:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
 .btn.line{background:none;color:var(--chalk);border:2px solid var(--chalk)}
-.rooms{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:336px;overflow-y:auto;overscroll-behavior:contain}
+.rooms{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+.rooms .none{grid-column:1/-1}
 .rooms .none{padding:26px 8px;text-align:center;color:var(--chalk-dim);font-size:15px;word-break:keep-all}
 .room{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:64px;padding:9px 14px;border:0;border-radius:5px;text-align:left;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
 
@@ -170,11 +158,9 @@ dialog.form{width:min(520px,calc(100vw - 28px))}
 .form label,.form legend{font-weight:700;font-size:15px}.form fieldset{border:0;margin:0;padding:0}.form legend{padding:0;margin-bottom:6px}
 .form input:not([type=radio]){display:block;width:100%;min-height:48px;margin-top:6px;padding:0 14px;border:2px solid transparent;border-radius:6px;background:var(--chalk);color:#1a211d;font:500 16px var(--body)}
 .form input:focus-visible{outline:3px solid #f5c518;outline-offset:2px}
-.gpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.gpick label,.vis label{position:relative;display:flex;align-items:center;min-height:50px;padding:0 14px;border-radius:5px;cursor:pointer;font-size:18px}
-.gpick label.sp{height:50px;transform:none!important;font-size:19px}
+.vis label{position:relative;display:flex;align-items:center;min-height:50px;padding:0 14px;border-radius:5px;cursor:pointer;font-size:18px}
 .form input[type=radio]{position:absolute;opacity:0}
-.gpick label:has(:checked),.vis label:has(:checked){outline:3px solid #f5c518;outline-offset:2px}.gpick label:has(:focus-visible),.vis label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.vis label:has(:checked){outline:3px solid #f5c518;outline-offset:2px}.vis label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
 .vis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vis label{flex-direction:column;align-items:flex-start;justify-content:center;min-height:66px;border:2px solid rgba(243,238,226,.35);font-size:17px;line-height:1.35}.vis small{font-weight:500;font-size:13px;color:var(--chalk-dim)}
 .form .err{margin:0;min-height:22px;color:#ffb3a3;font-weight:700;font-size:14px}
@@ -186,7 +172,15 @@ dialog.form{width:min(520px,calc(100vw - 28px))}
 .hb b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.hb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e9d9c4}
 .hb button{min-height:36px;padding:0 14px;border:2px solid var(--chalk);border-radius:6px;background:none;color:var(--chalk);font:800 14px var(--body);cursor:pointer;white-space:nowrap}
 body.host-on{overflow:hidden}
-@media (max-width:820px){.hero{grid-template-columns:1fr;gap:26px;margin-bottom:46px}.lobby{padding:14px}.gpick label.sp{font-size:17px;padding:0 10px;border-left-width:10px}}
+@media (max-width:820px){.lobby{padding:14px}}
+#mk-g{height:58px;transform:none!important}
+.more{justify-self:center;padding:8px;color:var(--chalk);font-size:15px;text-underline-offset:4px}.more:focus-visible{outline:3px solid #f5c518}
+/* 카테고리: 글자만 */
+.cats{display:flex;flex-wrap:wrap;gap:8px 54px;margin:0 0 36px}
+.cat-t{min-height:56px;padding:4px 0;border:0;background:none;color:var(--chalk);font:400 clamp(32px,4vw,46px)/1.15 "Black Han Sans",var(--body);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(243,238,226,.3);text-decoration-thickness:3px;text-underline-offset:10px;transition:color .15s,text-decoration-color .15s}
+.cat-t:hover{color:#f5c518;text-decoration-color:#f5c518}.cat-t:focus-visible{outline:3px solid #f5c518;outline-offset:6px;border-radius:4px}
+@media (max-width:820px){.cats{flex-direction:column;gap:6px;margin-bottom:30px}.cat-t{text-align:left;align-self:flex-start}}
+main{padding-top:6vh}.lead{margin-bottom:30px}.how{margin-top:54px}
 /* 시작 방법 */
 .how{margin-top:84px;display:grid;grid-template-columns:repeat(2,1fr);gap:26px;padding-top:26px;border-top:2px dashed rgba(243,238,226,.25)}
 .how h3{grid-column:1/-1;margin:0;font-family:"Black Han Sans",var(--body);font-weight:400;font-size:26px}
@@ -205,26 +199,26 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
 </head>
 <body>
 <main>
-  <div class="hero">
   <header>
     <h1>오늘 밤,<br>무슨 게임 할까</h1>
-    <p class="lead">열린 방에 바로 들어가거나, 카테고리에서 게임을 골라 보세요. 진행자는 PC 한 대, 참가자는 각자 휴대폰으로. 설치 없이 QR만 찍으면 게임에 따라 최대 8~20명까지 함께할 수 있어요.</p>
+    <p class="lead">열린 방에 바로 들어가거나, 게임을 골라 방을 만들어 보세요. 진행자는 PC 한 대, 참가자는 각자 휴대폰으로. 설치 없이 QR만 찍으면 게임에 따라 최대 8~20명까지 함께할 수 있어요.</p>
   </header>
-    <section class="lobby" aria-labelledby="lb-t">
-      <div class="lb-h"><h2 id="lb-t">지금 열린 방<small id="lb-n"></small></h2><button class="btn" id="lb-make" type="button">방 만들기</button></div>
-      <ul class="rooms" id="lb-list" aria-live="polite"><li class="none">방 목록을 불러오는 중…</li></ul>
-    </section>
-  </div>
 
   <section class="cats" aria-label="카테고리 선택">
-    <button class="pile" type="button" data-cat="mind" aria-haspopup="dialog"><span class="name">심리게임</span><span class="desc">말과 표정에서 거짓말을 찾아내요</span><span class="spines"><span class="sp s-liar">라이어 게임</span><span class="sp s-maf">마피아 게임</span></span><span class="pick">심리게임 고르기 (2개)</span></button>
-    <button class="pile" type="button" data-cat="shoot" aria-haspopup="dialog"><span class="name">슈팅게임</span><span class="desc">달리고, 쏘고, 튕겨서 이겨요</span><span class="spines"><span class="sp s-kart">보초왕레이싱</span><span class="sp s-can">병맛포트리스</span><span class="sp s-alk">알까기</span></span><span class="pick">슈팅게임 고르기 (3개)</span></button>
-    <button class="pile" type="button" data-cat="puzzle" aria-haspopup="dialog"><span class="name">퍼즐게임</span><span class="desc">그림을 보고 정답을 맞혀요</span><span class="spines"><span class="sp s-cat">짭치마인드</span></span><span class="pick">퍼즐게임 고르기 (1개)</span></button>
+    <button class="cat-t" type="button" data-cat="mind" aria-haspopup="dialog">심리게임</button>
+    <button class="cat-t" type="button" data-cat="shoot" aria-haspopup="dialog">슈팅게임</button>
+    <button class="cat-t" type="button" data-cat="puzzle" aria-haspopup="dialog">퍼즐게임</button>
   </section>
+
+    <section class="lobby" aria-labelledby="lb-t">
+      <div class="lb-h"><h2 id="lb-t">지금 열린 방<small id="lb-n"></small></h2></div>
+      <ul class="rooms" id="lb-list" aria-live="polite"><li class="none">방 목록을 불러오는 중…</li></ul>
+    </section>
+
 
   <section class="how">
     <h3>시작하는 법</h3>
-    <div class="step"><b>1</b><div><strong>진행자가 방을 만들어요</strong><p>PC에서 "방 만들기"를 누르고 게임과 공개 여부를 정해요.</p></div></div>
+    <div class="step"><b>1</b><div><strong>진행자가 방을 만들어요</strong><p>PC에서 카테고리를 누르고 게임을 고르면 돼요.</p></div></div>
     <div class="step"><b>2</b><div><strong>참가자가 들어와요</strong><p>열린 방 목록에서 고르거나, 화면의 QR을 휴대폰으로 찍어요.</p></div></div>
   </section>
   <footer>배경음악과 효과음은 진행자 화면 위쪽 버튼으로 켜고 끌 수 있어요.</footer>
@@ -238,7 +232,7 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
       <svg class="graph" viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 19c8-3 16 3 24 0s16-3 24 0 16 3 24 0 16-3 24 0 10 0 14 0"/><path class="spike" d="M110 19l6-13 7 27 7-32 7 34 6-24 6 13 5-5"/><path d="M154 19c8 3 16-3 24 0s16 3 24 0 16-3 24 0 16 3 24 0 16-3 24 0 18 0 22 0"/></svg>
       <p>모두 같은 제시어를 받지만 라이어 한 명만 몰라요. 한 마디씩 설명을 듣고 누가 아는 척하는지 찾아내세요.</p>
       <ul class="facts"><li>3~20명</li><li>한 판 5~10분</li><li>제시어 53개 주제</li></ul>
-      <span class="open">라이어 게임 열기</span>
+      <span class="open">방 만들기</span>
     </a>
 
     <a class="box mafia" href="mafia.html">
@@ -253,7 +247,7 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/></svg>시민</li>
       </ul>
       <ul class="facts"><li>4~20명</li><li>한 판 15~30분</li><li>밤 비밀 채팅</li></ul>
-      <span class="open">마피아 게임 열기</span>
+      <span class="open">방 만들기</span>
     </a>
 </div></dialog>
 <!-- 슈팅게임 -->
@@ -263,7 +257,7 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
       <h2>보초왕레이싱</h2>
       <p>동물 드라이버가 포뮬러카, 슈퍼카, 몬스터트럭을 타고 달려요. 드리프트로 부스터를 모으고 로켓과 수박 폭탄으로 역전을 노리세요.</p>
       <ul class="facts"><li>1~10명</li><li>자동차 5종</li><li>코스 9개</li><li>스피드전 · 아이템전</li><li>개인전 · 팀전</li></ul>
-      <span class="open">보초왕레이싱 열기</span>
+      <span class="open">방 만들기</span>
     </a>
 
     <a class="box can" href="pogyeok.html">
@@ -271,7 +265,7 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
       <h2>병맛포트리스</h2>
       <p>각도와 세기를 맞춰 포탄을 뻥! 바람을 읽고, 땅을 파내 상대 탱크를 낭떠러지로 떨어뜨리세요.</p>
       <ul class="facts"><li>1~8명</li><li>탱크 12종</li><li>맵 6개</li><li>팀전 · 개인전</li><li>봇 대전</li></ul>
-      <span class="open">병맛포트리스 열기</span>
+      <span class="open">방 만들기</span>
     </a>
 
     <a class="box alk" href="alkkagi.html">
@@ -283,7 +277,7 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
       <h2>알까기</h2>
       <p>휴대폰에서 내 돌을 당겼다 놓아 상대 돌을 판 밖으로 날려요. 탈락하면 뽑기로 범퍼·먹구름을 깔아 판을 뒤흔들어요.</p>
       <ul class="facts"><li>2~12명</li><li>개인전 · 팀전</li><li>탈락자 뽑기</li></ul>
-      <span class="open">알까기 열기</span>
+      <span class="open">방 만들기</span>
     </a>
 </div></dialog>
 <!-- 퍼즐게임 -->
@@ -293,18 +287,18 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
       <h2>짭치<b>마인드</b></h2>
       <p>그림을 보고 제시어를 맞혀요. 혼자 그려도 되고, 팀을 나눠 7초씩 이어 그리며 겨뤄도 돼요.</p>
       <ul class="facts"><li>솔로 · 팀전</li><li>팀전 4~20명</li><li>단어 500개</li><li>속담 100개</li></ul>
-      <span class="open">짭치마인드 열기</span>
+      <span class="open">방 만들기</span>
     </a>
 </div></dialog>
 
 <!-- 로비: 방 만들기 -->
 <dialog id="make" class="form" aria-labelledby="make-t"><div class="dh"><h2 id="make-t">방 만들기</h2><button type="button">닫기</button></div>
-<form id="mk"><fieldset><legend>게임</legend><div class="gpick" id="mk-g"></div></fieldset>
+<form id="mk"><div id="mk-g"></div>
   <label>방 제목<input id="mk-title" maxlength="24" autocomplete="off" placeholder="비워 두면 자동으로 정해요"></label>
   <label>진행자 닉네임<input id="mk-name" maxlength="8" autocomplete="off" required placeholder="최대 8자"></label>
   <fieldset><legend>공개 설정</legend><div class="vis"><label><input type="radio" name="vis" value="0" checked>공개<small>누구나 바로 입장</small></label><label><input type="radio" name="vis" value="1">🔒 비공개<small>비밀번호로 입장</small></label></div></fieldset>
   <label id="mk-pwl" hidden>비밀번호<input id="mk-pw" type="text" minlength="4" maxlength="20" autocomplete="off" placeholder="4~20자"></label>
-  <p class="err" id="mk-err" role="alert"></p><button class="btn">방 만들고 들어가기</button></form></dialog>
+  <p class="err" id="mk-err" role="alert"></p><button class="btn">방 만들고 들어가기</button><a class="more" id="mk-more" href="./"></a></form></dialog>
 <!-- 로비: 방 들어가기 -->
 <dialog id="enter" class="form" aria-labelledby="en-t"><div class="dh"><h2 id="en-t">방 들어가기</h2><button type="button">닫기</button></div>
 <form id="en"><p class="what" id="en-what"></p><label>내 닉네임<input id="en-name" maxlength="8" autocomplete="off" required placeholder="최대 8자"></label>
@@ -323,7 +317,7 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
     D.forEach(function(d){ if (d.id === id){ if (!d.open) d.showModal(); } else if (d.open) d.close(); });
   }
   function shut(){ if (history.state && history.state.cat) history.back(); else { history.replaceState(null, '', location.pathname); sync(); } }
-  document.querySelectorAll('.pile').forEach(function(b){ b.onclick = function(){ history.pushState({ cat: 1 }, '', '#' + b.dataset.cat); sync(); }; });
+  document.querySelectorAll('.cat-t').forEach(function(b){ b.onclick = function(){ history.pushState({ cat: 1 }, '', '#' + b.dataset.cat); sync(); }; });
   D.forEach(function(d){
     d.addEventListener('cancel', function(e){ e.preventDefault(); shut(); });
     d.addEventListener('click', function(e){ if (e.target.closest('.dh button')) return shut(); if (e.target !== d) return; var r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) shut(); });
@@ -358,10 +352,10 @@ const std = end => `(() => H.code && { code: H.code, n: H.players.filter(p => p.
 const GAMES = {
   liar:   { n: '라이어 게임',   cls: 's-liar', url: 'liar.html',    max: 20, key: 'liar',  make: '#h-create', resume: '#h-resume', read: std('end') },
   mafia:  { n: '마피아 게임',   cls: 's-maf',  url: 'mafia.html',   max: 20, key: 'mafia', make: '#h-create', resume: '#h-resume', read: std('end') },
-  kart:   { n: '보초왕레이싱', cls: 's-kart', url: 'kart.html',    max: 10, key: 'kart',  make: '#b-host',   resume: '#b-resume', read: `(() => H.open && !H.solo && H.code && { code: H.code, n: H.players.filter(p => p.conn).length, play: H.phase === 'race' })()` },
-  fort:   { n: '병맛포트리스', cls: 's-can',  url: 'pogyeok.html', max: 30, key: 'pog',   make: '#h-new',    resume: '#h-resume', read: `(() => H.on && !H.solo && H.code && { code: H.code, n: H.ps.filter(p => p.on && !p.bot).length, play: !!H.G })()` },
+  kart:   { n: '보초왕레이싱', cls: 's-kart', url: 'kart.html', more: '혼자 연습하기 · 방 코드로 참가하기',   max: 10, key: 'kart',  make: '#b-host',   resume: '#b-resume', read: `(() => H.open && !H.solo && H.code && { code: H.code, n: H.players.filter(p => p.conn).length, play: H.phase === 'race' })()` },
+  fort:   { n: '병맛포트리스', cls: 's-can',  url: 'pogyeok.html', more: '혼자 연습하기 · 방 코드로 참가하기', max: 30, key: 'pog',   make: '#h-new',    resume: '#h-resume', read: `(() => H.on && !H.solo && H.code && { code: H.code, n: H.ps.filter(p => p.on && !p.bot).length, play: !!H.G })()` },
   alk:    { n: '알까기',       cls: 's-alk',  url: 'alkkagi.html', max: 12, key: 'alk',   make: '#h-create', resume: '#h-resume', read: std('end') },
-  catch:  { n: '짭치마인드',   cls: 's-cat',  url: 'catch.html',   max: 20, key: 'jc',    make: '#h-create', resume: '#h-resume', read: std('final') }
+  catch:  { n: '짭치마인드',   cls: 's-cat',  url: 'catch.html', more: '솔로로 하기 · 방 코드로 참가하기',  max: 20, key: 'jc',    make: '#h-create', resume: '#h-resume', read: std('final') }
 };
 
 const $ = id => document.getElementById(id);
@@ -418,7 +412,7 @@ const ms = t => t && t.toMillis ? t.toMillis() : now();
 function draw(){
   const L = $('lb-list'), a = rooms.filter(r => now() - ms(r.at) < STALE).sort((x, y) => x.play - y.play || ms(y.born) - ms(x.born));
   $('lb-n').textContent = a.length ? a.length + '개' : '';
-  if (listErr || !loaded || !a.length){ L.replaceChildren(el('li', 'none', listErr || (loaded ? '아직 열린 방이 없어요. 첫 방을 만들어 보세요.' : '방 목록을 불러오는 중…'))); return; }
+  if (listErr || !loaded || !a.length){ L.replaceChildren(el('li', 'none', listErr || (loaded ? '아직 열린 방이 없어요. 위에서 게임을 골라 첫 방을 만들어 보세요.' : '방 목록을 불러오는 중…'))); return; }
   const focus = document.activeElement && document.activeElement.dataset.id, top = L.scrollTop;
   L.replaceChildren(...a.map(r => {
     const g = GAMES[r.game], full = r.n >= r.max, li = el('li'), b = el('button', 'room sp-c ' + g.cls); b.type = 'button'; b.dataset.id = r.id; b.disabled = full;
@@ -445,12 +439,16 @@ $('en').onsubmit = async e => {
 };
 
 /* ---------- 방 만들기 ---------- */
-$('mk-g').innerHTML = Object.keys(GAMES).map((k, i) => `<label class="sp ${GAMES[k].cls}"><input type="radio" name="g" value="${k}"${i ? '' : ' checked'}>${GAMES[k].n}</label>`).join('');
-$('lb-make').onclick = () => { $('mk-err').textContent = ''; $('mk-name').value = mem.get(localStorage, 'lobby_name') || ''; go('make'); };
+let chosen = null;   // 카테고리 팝업에서 고른 게임
+document.querySelectorAll('dialog .shelf .box').forEach(a => a.addEventListener('click', e => {
+  const k = Object.keys(GAMES).find(k => GAMES[k].url === a.getAttribute('href')); if (!k || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); chosen = k; const g = GAMES[k]; $('mk-g').className = 'sp ' + g.cls; $('mk-g').textContent = g.n; $('mk-more').href = g.url; $('mk-more').textContent = g.more || '방 코드로 참가하기';
+  $('mk-err').textContent = ''; $('mk-name').value = mem.get(localStorage, 'lobby_name') || ''; go('make'); ($('mk-name').value ? $('mk-title') : $('mk-name')).focus();
+}));
 const vis = () => { const p = $('mk').vis.value === '1'; $('mk-pwl').hidden = !p; $('mk-pw').required = p; if (p) $('mk-pw').focus(); };
 $('mk').vis.forEach(r => r.onchange = vis);
 $('mk').onsubmit = e => {
-  e.preventDefault(); const f = $('mk'), game = f.g.value, name = line($('mk-name').value, 8), priv = f.vis.value === '1', pw = $('mk-pw').value;
+  e.preventDefault(); if (!chosen) return; const f = $('mk'), game = chosen, name = line($('mk-name').value, 8), priv = f.vis.value === '1', pw = $('mk-pw').value;
   if (!name) return $('mk-err').textContent = '닉네임을 입력하세요.'; if (priv && pw.trim().length < 4) return $('mk-err').textContent = '비밀번호를 4자 이상 입력하세요.';
   mem.set(localStorage, 'lobby_name', name); $('mk-pw').value = '';
   hostOpen({ id: Array.from(crypto.getRandomValues(new Uint8Array(10)), x => x.toString(36).padStart(2, '0')).join(''), game, title: line($('mk-title').value, 24) || `${name}님의 ${GAMES[game].n}`, host: name, priv, pw: priv ? pw : '' });
@@ -519,7 +517,7 @@ async function sweep(){ try { const s = await F.getDocs(F.query(F.collection(db,
 addEventListener('pagehide', () => { const h = HO; if (!h || !h.up) return; try { fetch(`https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/rooms/${h.r.id}`, { method: 'DELETE', keepalive: true, headers: h.tok ? { Authorization: 'Bearer ' + h.tok } : {} }).catch(() => {}); } catch(e){} });
 
 /* ---------- 시작 ---------- */
-if (location.hash === '#enter') { history.replaceState(null, '', location.pathname); dispatchEvent(new Event('hashchange')); }
+if (location.hash === '#enter' || location.hash === '#make') { history.replaceState(null, '', location.pathname); dispatchEvent(new Event('hashchange')); }
 let kept = null; try { kept = JSON.parse(mem.get(sessionStorage, 'lobby_host')); } catch(e){}
 if (kept && GAMES[kept.game]) hostOpen(kept, true); else listen();   // 방장이 새로고침하면 하던 방을 이어서 엶
 </script>

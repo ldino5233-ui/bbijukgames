@@ -286,7 +286,7 @@ const nsvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); nsvg
 const np = d => NP[d] || (NP[d] = new Path2D(d)), bb = d => { if (NB[d]) return NB[d]; const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); nsvg.appendChild(p); const b = p.getBBox(); p.remove(); return NB[d] = [b.x, b.y, b.width, b.height]; };
 /* 재질: 'm' 금속, 'g' 유광, 'x' 무광, 'c' 도자기 */
 /* 부품 그림 저장소: 같은 부품은 한 번만 그려 두고 다시 씀 (휴대폰에서도 가볍게). 화면 확대 정도에 따라 해상도를 나눠 저장 */
-const SPR = new Map(); let sprN = 0;
+const SPR = new Map(); let sprN = 0; window.ARTC = { map: SPR, clear(){ SPR.clear(); sprN = 0; for (const i in GLOW) delete GLOW[i]; } };   /* 그림이 날아갔을 때 비우고 다시 그리기 */
 function spr(c, d, key, f){
   const m = c.getTransform(), z = Math.hypot(m.a, m.b); if (z > 6.5) return f(c); const S = z <= 1.1 ? 1.2 : z <= 2.2 ? 2.4 : z <= 3.6 ? 3.8 : 6.5, id = S + d + key; let e = SPR.get(id);
   if (!e){ const [x, y, w, h] = bb(d), P = 5, k = mkc(Math.max(1, Math.ceil((w + P * 2) * S)), Math.max(1, Math.ceil((h + P * 2) * S))), g = k.getContext('2d'); g.lineJoin = g.lineCap = 'round'; g.scale(S, S); g.translate(P - x, P - y); f(g); if ((sprN += k.width * k.height) > 14e6){ SPR.clear(); sprN = k.width * k.height; } SPR.set(id, e = { k, x: x - P, y: y - P, w: k.width / S, h: k.height / S }); }
@@ -1133,16 +1133,27 @@ R.load = (map, seed, cr, w) => {
         if (n > 249) k *= .8; else if (n < 5) k *= 1.14; }
       { const e = EM[i], X0 = x ? EM[i - 1] : 0, X1 = x < W - 1 ? EM[i + 1] : 0, Y0 = y ? EM[i - W] : 0, Y1 = y < WH - 1 ? EM[i + W] : 0, nx = (X0 - X1) / 24, ny = (Y0 - Y1) / 24, l = 1 / Math.sqrt(nx * nx + ny * ny + 1), li = (nx * -.52 + ny * -.68 + .62) * l * 1.62; k *= (.42 + .58 * Math.max(0, li)) * (1 + NT[(y & 255) << 8 | x & 255] * NP2 * (d < 13 ? .55 : 1)) * (1 - .2 * Math.min(1, d / 420)); if (e < 44){ const z = .45 + .55 * e / 44; k *= z; } if (nx > .25 && ny > 0) k *= 1.06; }
       const o = i * 4; D[o] = q[0] * k; D[o + 1] = q[1] * k; D[o + 2] = q[2] * k; D[o + 3] = 255; } }
-  g.putImageData(im, 0, 0); R.mini = mkc(300, 165); if (R.key !== key) paintBg(map, seed); R.key = key;
+  g.putImageData(im, 0, 0); R.seed = seed; R.cuts = []; stamp(); T.addEventListener('contextlost', sick); T.addEventListener('contextrestored', sick); R.mini = mkc(300, 165); if (R.key !== key) paintBg(map, seed); R.key = key;
   if (cr) for (const a of cr) R.cut(a[0], a[1], a[2], a[3], true); R.miniDraw();
   R.amb = Array.from({ length: CALM ? 0 : 36 }, () => ({ x: Math.random(), y: Math.random(), s: .4 + Math.random(), p: Math.random() * 7 }));
 };
 R.cut = (x, y, r, add, quiet) => {
-  carve(R.mask, x, y, r, add); const g = R.terr.getContext('2d'), M = MAPS[R.map]; g.save();
+  R.cuts.push([x, y, r, add]); carve(R.mask, x, y, r, add); const g = R.terr.getContext('2d'), M = MAPS[R.map]; g.save();
   if (add){ g.globalCompositeOperation = 'destination-over'; ci(g, x, y, r - 3, '#a5764c', 0); ci(g, x, y, r, M.edge, 0); }
   else { g.globalCompositeOperation = 'destination-out'; ci(g, x, y, r, '#000', 0); g.globalCompositeOperation = 'source-atop'; const z = Math.min(26, 10 + r * .28), l = g.createRadialGradient(x, y, r - 1, x, y, r + z); l.addColorStop(0, 'rgba(14,8,10,.82)'); l.addColorStop(.3, 'rgba(20,12,12,.5)'); l.addColorStop(1, 'rgba(20,12,12,0)'); g.fillStyle = l; g.fillRect(x - r - z, y - r - z, (r + z) * 2, (r + z) * 2); g.beginPath(); g.arc(x, y, r + 2.2, .15, 1.75); g.strokeStyle = 'rgba(255,214,160,.42)'; g.lineWidth = 2.4; g.stroke(); }
-  g.restore(); if (!quiet) R.miniDraw();
+  g.restore(); if (x - r < 40 && y - r < 40) stamp(); if (!quiet) R.miniDraw();
 };
+/* ── 그림 복구: 그래픽 메모리가 모자라면 브라우저가 미리 그려 둔 땅·탱크 그림을 비워 버림.
+   땅 귀퉁이에 찍어 둔 옅은 점이 사라졌는지 2초마다 보고, 사라졌으면 전부 다시 그림 ── */
+const BASE = { sky: '#8fd0ee', roof: '#5b3b63', lava: '#4a2430', snow: '#a9d3ea', sand: '#f0cf95', shroom: '#2d3f63', ship: '#8fd6dd', candy: '#ffd3e2' };
+let healQ = false, healT = 0, prT = 0, prB = false; const sick = () => { healQ = true; }, PRB = mkc(1, 1), PRG = PRB.getContext('2d', { willReadFrequently: true });
+const stamp = () => { const g = R.terr.getContext('2d'); g.clearRect(0, 0, 3, 3); g.fillStyle = 'rgba(128,128,128,.06)'; g.fillRect(0, 0, 3, 3); };
+function heal(){ const c = R.cuts, k = [R.parts, R.rings, R.texts, R.beams, R.fxs]; ARTC.clear(); TINT.clear(); for (const i in LUM) delete LUM[i]; R.load(R.map, R.seed, c, W); [R.parts, R.rings, R.texts, R.beams, R.fxs] = k; R.healed = (R.healed || 0) + 1; }
+function health(t){ if (!R.terr || document.hidden) return;
+  if (healQ && t - healT > 3000 && !(R.terr.getContext('2d').isContextLost || (() => false)).call(R.terr.getContext('2d'))){ healQ = false; healT = t; heal(); return; }
+  if (t - prT < 2000 || prB || !window.createImageBitmap) return; prT = t; prB = true; const T = R.terr;
+  createImageBitmap(T, 1, 1, 1, 1).then(b => { PRG.clearRect(0, 0, 1, 1); PRG.drawImage(b, 0, 0); b.close(); if (T === R.terr && !PRG.getImageData(0, 0, 1, 1).data[3]) healQ = true; }).catch(() => {}).finally(() => { prB = false; }); }
+cv.addEventListener('contextrestored', sick); document.addEventListener('visibilitychange', () => { prT = 0; });
 R.miniDraw = () => { const g = R.mini.getContext('2d'); g.clearRect(0, 0, 300, 165); g.drawImage(R.terr, R.mx, R.my, W * R.mk, WH * R.mk); };
 
 const SEA = { sky: ['#ffffff', '#d3ecf8'], roof: ['#ff6f8a', '#7b2d6b'], lava: ['#ffd05a', '#f2541b'], snow: ['#c6ecff', '#5fa8d8'], sand: ['#f7d48a', '#b9783c'], shroom: ['#7df0cf', '#3b3f86'], ship: ['#a5f1ea', '#1c86a8'], candy: ['#c98a5a', '#6b3a26'] };
@@ -1159,7 +1170,7 @@ R.draw = (dt, S) => {
   if (R.want && performance.now() > R.man){ const k = 1 - Math.exp(-dt * (R.want.k || 5)); cam.x += (R.want.x - cam.x) * k; cam.y += (R.want.y - cam.y) * k; }
   const hw = vw / 2 / cam.z, hh = vh / 2 / cam.z; cam.x = hw > W / 2 + 150 ? W / 2 : clamp(cam.x, hw - 150, W + 150 - hw); cam.y = clamp(cam.y, -700, WH + 60 - hh);
   R.shake *= Math.exp(-dt * 7); const sx = (Math.random() - .5) * R.shake, sy = (Math.random() - .5) * R.shake;
-  g.setTransform(R.dpr, 0, 0, R.dpr, 0, 0); const px = (cam.x - W / 2) / W, py = clamp((cam.y - 500) / 1200, -1, .5);
+  g.setTransform(R.dpr, 0, 0, R.dpr, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = BASE[R.map] || '#9fd3e6'; g.fillRect(0, 0, vw, R.vh);   /* 배경 그림이 없어도 이전 장면이 남지 않게 */ const px = (cam.x - W / 2) / W, py = clamp((cam.y - 500) / 1200, -1, .5);
   { const s = Math.max(vw / 1180, (R.vh + 60) / 640), w = 1280 * s, h = 720 * s; if (ready(R.bg)) g.drawImage(R.bg, (vw - w) / 2 - px * (w - vw) * .8, (R.vh - h) / 2 - py * 30, w, h); const s2 = Math.max(vw / 1500, R.vh / 900), w2 = 1900 * s2, h2 = 760 * s2; if (ready(R.mid)) g.drawImage(R.mid, (vw - w2) / 2 - px * (w2 - vw) * .9, vh + 40 - h2 - py * 220 + (R.pad ? 0 : 20), w2, h2); if (S.sd){ g.fillStyle = `rgba(190,20,16,${.1 + .035 * S.sd + .03 * Math.sin(S.t * 2.4)})`; g.fillRect(0, 0, vw, R.vh); } }
   g.save(); g.translate(vw / 2 + sx, vh / 2 + sy); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y); g.lineJoin = g.lineCap = 'round';
   const T = S.t; if (S.pl) drawPillar(g, S.pl, T); if (S.wx) drawWx(g, S.wx, T);
@@ -1944,7 +1955,7 @@ function hudTick(dt){
 /* 지금 얼마나 기를 모았는지 0~1 */
 const chgOf = u => spLeft() > 0 && u.id === C.shot.d.by ? clamp(1 - spLeft() / SPT * .6, .4, 1) : C.g.phase !== 'aim' || u.id !== C.g.turn ? 0 : u.pid === C.me && !u.auto ? power() : u.chg ? clamp((now() - u.chg) / 2100, .01, 1) : 0;
 /* ── 매 프레임 ── */
-let lf = 0; function frame(){ requestAnimationFrame(frame); const t = now(), dt = Math.min(.1, (t - lf) / 1000); lf = t; step(dt); }
+let lf = 0; function frame(){ requestAnimationFrame(frame); const t = now(), dt = Math.min(.1, (t - lf) / 1000); lf = t; health(t); step(dt); }
 const DEMO = { units: [], t: 0 };
 function step(dt){
   if (!R.terr) return; const t = now() / 1000, g = C.g;

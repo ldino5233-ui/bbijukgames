@@ -109,6 +109,33 @@ body.touch.playing #pad{width:54vw;height:min(36vh,280px)}.side.r{flex-direction
 @media (max-width:1180px){.lob{grid-template-columns:minmax(0,1fr) 340px}.lob>.col:first-of-type{grid-column:1/-1;grid-template-columns:repeat(3,1fr);order:3}.lob.guest>.col:first-of-type{grid-column:auto;grid-template-columns:1fr;order:0}}
 @media (max-width:860px){.lob,.lob.guest{grid-template-columns:minmax(0,1fr);padding:0 10px 20px}.lob>.col:first-of-type{grid-template-columns:1fr;order:0}}
 @media (max-width:560px){.lob header{gap:6px}.lob header h2{font-size:22px}.lob header .s{padding:6px 8px;font-size:12px;min-height:36px}.teams{gap:14px 8px}.slot{width:50%;min-width:0}.slot canvas{width:78px;height:98px}.ffa .slot{width:33.3%}.team>h4{font-size:18px;padding:9px 10px}.chars{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:124px 1fr;gap:12px}.stage canvas{width:124px;height:150px}}
+/* ===== 채팅 (병맛포트리스와 같은 방식): 닫힘 = 새 글만 잠깐 표시, 열림(.open) = 지난 글 + 입력칸 ===== */
+#chat{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:12px;width:var(--chw,220px);z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#c-log{width:100%;max-height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;align-items:flex-start}#c-log p{flex:none;background:rgba(20,32,48,.88);color:#fff;font-weight:500;border-radius:7px;padding:3px 9px;font-size:14px;line-height:1.45;transition:opacity .5s;overflow-wrap:anywhere;max-width:100%}#c-log b{font-weight:800;margin-right:7px}#c-log .old{opacity:0}
+#c-btn{pointer-events:auto;font-weight:700;font-size:13px;background:linear-gradient(#fff,#e6ecf0);border:0;border-radius:10px;padding:7px 12px;box-shadow:0 3px 0 #8fa0ae}#c-btn kbd{margin-left:6px;font-size:11px}#c-btn i{font-style:normal;background:var(--red);color:#fff;border-radius:9px;padding:1px 7px;margin-left:6px;font-size:12px}
+#c-head,#c-quick,#c-form{display:none}
+#chat.open{pointer-events:auto;background:rgba(24,36,52,.96);border-radius:14px;box-shadow:0 0 0 3px #5b7089,var(--drop);padding:10px;color:#fff;max-height:calc(var(--vvh,100vh) - 24px)}
+#chat.open #c-btn{display:none}#chat.open #c-head{display:flex;width:100%;justify-content:space-between;align-items:center;font:400 18px/1.2 var(--fun)}#c-head small{display:block;font:500 12px/1.3 var(--body);color:#b9c8d6}#c-x{width:34px;height:32px;background:none;border:0;color:#fff;font:700 21px/1 var(--body)}
+#chat.open #c-log{height:200px;max-height:none;flex:0 1 auto;min-height:44px;overflow-y:auto;justify-content:flex-start;overscroll-behavior:contain}#chat.open #c-log p{background:none;padding:1px 2px}#chat.open #c-log p:first-child{margin-top:auto}#chat.open #c-log .old{opacity:1}
+#chat.open #c-form{display:flex;gap:6px;width:100%}#c-in{padding:8px 10px;font-size:16px;min-width:0;flex:1;width:0;color:var(--ink)}#c-send{flex:none;font-weight:700;font-size:14px;color:var(--ink);background:var(--yel);border:0;border-radius:10px;padding:0 12px}
+.touch #chat.open #c-quick{display:flex;flex-wrap:wrap;gap:5px}#c-quick button{background:#fff;color:var(--ink);border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px}
+body.chatting:not(.lobby) #keys{visibility:hidden}
+/* 대기실: 왼쪽(휴대폰은 아래쪽)에 채팅 자리를 비워 두어 다른 버튼을 가리지 않음 */
+@media (min-width:861px){
+  .lobby.chaton #ui{padding-left:58px}
+  .lobby #chat:not(.open){width:320px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:row-reverse;justify-content:flex-end;align-items:center}.lobby #chat:not(.open) #c-btn{flex:none;padding:12px 6px;text-align:center}.lobby #chat:not(.open) #c-btn :is(kbd,i){display:block;margin:7px 0 0;padding:1px 3px;font-size:10px}
+  .lobby #chat.open{top:80px;bottom:16px;width:300px}.lobby #chat.open #c-log{height:auto;flex:1}
+}
+@media (min-width:1000px){.lobby.chatting.chaton #ui{padding-left:326px}}
+@media (min-width:1181px) and (max-width:1560px){.chatting .lob:not(.guest){grid-template-columns:minmax(0,1fr) 340px}.chatting .lob:not(.guest)>.col:first-of-type{grid-column:1/-1;grid-template-columns:repeat(3,1fr);order:3}}
+@media (min-width:1000px) and (max-width:1180px){.chatting .lob{grid-template-columns:minmax(0,1fr)!important}.chatting .lob>.col:first-of-type{order:0}}
+@media (max-width:860px){
+  .lobby.chaton #ui{bottom:calc(48px + env(safe-area-inset-bottom))}
+  .lobby #chat:not(.open){left:0;bottom:0;width:100%;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:8px;height:calc(48px + env(safe-area-inset-bottom));padding:0 10px env(safe-area-inset-bottom);background:#2c3b4b}.lobby #chat:not(.open) #c-log{flex:1;width:auto;min-width:0;max-height:28px}.lobby #chat:not(.open) #c-log p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lobby #chat:not(.open) #c-btn{flex:none}
+}
+/* 휴대폰: 이동 버튼 위에 작게, 쓸 때는 키보드 바로 위에 */
+.touch:not(.lobby) #chat:not(.open){bottom:calc(164px + env(safe-area-inset-bottom));width:min(var(--chw,200px),60vw)}.touch:not(.lobby) #chat:not(.open) #c-log{max-height:52px}.touch:not(.lobby) #chat:not(.open) #c-log p{font-size:12px;padding:2px 7px}
+.touch #chat.open{bottom:calc(var(--kb,0px) + 10px);top:auto;width:min(360px,calc(100vw - 20px));z-index:15}.touch #chat.open #c-log{height:120px}
 </style>
 </head>
 <body>
@@ -121,6 +148,7 @@ body.touch.playing #pad{width:54vw;height:min(36vh,280px)}.side.r{flex-direction
 <div id="pad" aria-hidden="true"><i><b></b></i></div>
 <div id="acts"><button id="a-b">물풍선</button><button id="a-n">바늘</button><button id="a-e">한마디</button></div>
 <div id="emo" hidden></div>
+<div id="chat" hidden><div id="c-head"><span>채팅<small id="c-tip"></small></span><button type="button" id="c-x" aria-label="채팅 닫기">×</button></div><div id="c-log" role="log" aria-live="polite" aria-label="채팅"></div><div id="c-quick"></div><form id="c-form"><input type="text" id="c-in" maxlength="60" placeholder="할 말 입력" aria-label="채팅" autocomplete="off" enterkeyhint="send"><button id="c-send">전송</button></form><button type="button" id="c-btn"></button></div>
 <div id="ui"></div>
 <script>
 const IMGS = {
@@ -661,7 +689,7 @@ addEventListener('pointerdown', () => SND.unlock()); addEventListener('keydown',
    ============================================================ */
 const PREFIX = 'bathsplash-kr-v1-', MAXROOM = 24, ROOM_KEY = 'bath_host_room';
 const BOTN = ['식혜', '맥반석', '샴푸캡', '사물함', '바가지', '때타월', '옥돌방', '냉커피'];
-const H = { on: false, solo: false, peer: null, code: '', ps: [], nid: 1, G: null, wins: {}, round: 0, live: false, wait: 0, cfg: { fmt: '2x3', seat: 6, map: 'rand', lvl: 1, win: 2, time: 120, fill: true } };
+const H = { on: false, solo: false, peer: null, code: '', ps: [], nid: 1, G: null, wins: {}, round: 0, live: false, wait: 0, cfg: { fmt: '2x3', seat: 6, map: 'rand', lvl: 1, win: 2, time: 120, fill: true, chat: true }, chat: [] };
 const C = { host: false, me: 0, st: null, send: () => {}, fast: () => {}, demo: true, lagless: true, mx: null, my: null, dir: 1, v: 2, moving: 0, pend: [], cn: -1, over: null };
 const seats = c => FMT[c.fmt].t ? FMT[c.fmt].t * FMT[c.fmt].z : c.seat;
 const wire = (c, m) => { if (c && c.open) try { c.send(m); } catch(e){} };
@@ -677,7 +705,7 @@ function lob(){ seatFix(); saveRoom(); bcast(stMsg()); }
 const saveRoom = () => { if (H.on && !H.solo && H.code) keep.set(ROOM_KEY, { at: Date.now(), code: H.code, nid: H.nid, cfg: H.cfg, ps: H.ps.map(p => ({ id: p.id, name: p.name, ch: p.ch, team: p.team, want: p.want, win: p.win, local: p.local, tok: p.tok })) }); };
 function newP(name, o){ const u = new Set(H.ps.map(p => p.ch)), f = CH.map((_, i) => i).filter(i => !u.has(i)); return Object.assign({ id: H.nid++, name, ch: f.length ? pick(f) : Math.random() * CH.length | 0, team: null, want: true, play: true, on: true, win: 0, seen: now() }, o); }
 function hostOpen(solo, name, saved, tries = 0){
-  const start = code => { Object.assign(H, { on: true, solo, code, ps: [], G: null, live: false, wins: {} }); C.host = true; C.lagless = true;
+  const start = code => { Object.assign(H, { on: true, solo, code, ps: [], G: null, live: false, wins: {}, chat: [] }); C.host = true; C.lagless = true;
     if (saved){ Object.assign(H.cfg, saved.cfg); if (![90, 120, 180].includes(H.cfg.time)) H.cfg.time = 120; H.nid = saved.nid; H.ps = saved.ps.map(p => ({ ...p, on: !!p.local, play: true, seen: now() })); setTimeout(() => { if (!H.live){ H.ps = H.ps.filter(p => p.on); lob(); } }, 60000); } else H.ps = [newP(name || '진행자', { local: true })];
     const me = H.ps.find(p => p.local); C.me = me.id; C.send = m => hostMsg(me, m); C.fast = C.send; if (!H.clock){ H.prev = now(); try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),25)']))); w.onmessage = beat; H.clock = w; } catch(e){ H.clock = setInterval(beat, 25); } } lob(); };
   if (solo) return start(''); if (typeof Peer === 'undefined') return home('', '연결 프로그램을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요. 혼자 연습은 지금도 할 수 있어요.');
@@ -691,13 +719,16 @@ function gone(c){ const p = H.ps.find(p => p.conn === c); if (!p) return; p.conn
 function hostRaw(c, m){
   if (!m || typeof m !== 'object') return; let p = H.ps.find(p => p.conn === c); if (p){ p.seen = now(); return hostMsg(p, m); } if (m.t !== 'join') return; const tok = String(m.tok || '').slice(0, 20), name = String(m.name || '').trim().slice(0, 8) || '손님';
   p = H.ps.find(p => p.tok && p.tok === tok && !p.local); if (p){ const old = p.conn; Object.assign(p, { conn: c, on: true, name, seen: now(), fast: null }); if (old) try { old.close(); } catch(e){} } else { if (H.ps.length >= MAXROOM) return wire(c, { t: 'full' }); let n = name, i = 2; while (H.ps.some(q => q.name === n)) n = name.slice(0, 7) + i++; p = newP(n, { conn: c, tok, seen: now() }); H.ps.push(p); }
-  wire(c, { t: 'hi', id: p.id }); lob(); if (H.live && H.G){ const e = H.G.pl.find(e => e.id === p.id); if (e){ e.bot = false; e.path = []; e.cn++; } wire(c, { t: 'go', i: info(H.G), round: H.round, wins: H.wins }); }
+  wire(c, { t: 'hi', id: p.id }); wire(c, { t: 'chats', l: H.chat.slice(-15) }); lob(); if (H.live && H.G){ const e = H.G.pl.find(e => e.id === p.id); if (e){ e.bot = false; e.path = []; e.cn++; } wire(c, { t: 'go', i: info(H.G), round: H.round, wins: H.wins }); }
 }
+/* 채팅 닉네임 색: 팀전은 팀 색, 개인전은 그 사람 색, 관전자는 없음 */
+function nameCol(p){ const e = H.G && H.G.pl.find(e => e.id === p.id); if (e) return e.col; if (!p.play || H.live) return ''; return FMT[H.cfg.fmt].t ? TEAMS[p.team].c : FFAC[H.ps.filter(q => q.play).indexOf(p) % 8]; }
 function hostMsg(p, m){
   const e = H.G && H.G.pl.find(e => e.id === p.id);
   if (m.t === 'p'){ if (e && Number.isFinite(m.x) && Number.isFinite(m.y)) setPos(H.G, e, m); return; }
   if (m.t === 'a'){ if (e && !e.bot){ if (m.a === 'k') e.d = m.d & 3; if (Number.isFinite(m.x) && Number.isFinite(m.y)) setPos(H.G, e, { ...m, m: e.mv }); act(H.G, e, m); } return; }
   if (m.t === 'em'){ if (e && EMO[m.i] && now() - (p.em || 0) > 700){ p.em = now(); H.G.ev.push({ k: 'em', id: p.id, i: m.i }); } return; }
+  if (m.t === 'chat'){ const x = String(m.x || '').trim().slice(0, 60), t = now(); if (!x || !H.cfg.chat || t - (p.ct || 0) < 350) return; p.ct = t; const d = { t: 'chat', id: p.id, name: p.name, x, c: nameCol(p) }; H.chat.push(d); if (H.chat.length > 40) H.chat.shift(); return bcast(d); }
   if (m.t === 'ping') return hsend(p, { t: 'pong' }); if (H.live) return;
   if (m.t === 'ch' && CH[m.v]) p.ch = m.v; else if (m.t === 'want') p.want = !!m.v; else if (m.t === 'team'){ const F = FMT[H.cfg.fmt]; if (F.t && m.v >= 0 && m.v < F.t && H.ps.filter(q => q.play && q.team === m.v && q !== p).length < F.z) p.team = m.v | 0; } else return; lob();
 }
@@ -743,10 +774,11 @@ function join(code, name, re = 0){
 }
 function clientMsg(m){
   if (m.t === 's'){ if (!C.demo) pushSnap(m); return; } if (m.t === 'e'){ if (!C.demo) onEv(m.l); return; }
+  if (m.t === 'chat') return chatAdd(m); if (m.t === 'chats'){ $('c-log').textContent = ''; m.l.forEach(d => chatAdd(d, true)); return; }
   if (m.t === 'hi') C.me = m.id;
   if (m.t === 'st'){ C.st = m; if (!m.live){ C.over = null; if (!C.demo) demo(); lobby(); } else if (C.demo) wait('경기 준비 중'); }
   if (m.t === 'go'){ C.demo = false; document.body.classList.remove('lobby'); C.over = null; C.wins = m.wins; C.round = m.round; C.mx = null; C.cn = -1; C.pend = []; watch(m.i); C.my0 = m.i.pl.find(p => p.id === C.me); document.body.classList.toggle('playing', !!C.my0); $('game').classList.remove('demo'); $('ui').innerHTML = ''; $('over').hidden = true; $('feed').innerHTML = ''; $('emo').hidden = true; mid(''); tools(); size(); SND.music('play', C.round - 1); cnt = 9; VW.hud = 0; }
-  if (m.t === 'end') ending(m);
+  if (m.t === 'end') ending(m); if (m.t === 'st' || m.t === 'go') chatUi();
 }
 
 /* ── 조작 ── */
@@ -785,19 +817,44 @@ function control(dt, S){
   for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, e => { if (e.pointerId === id){ id = null; joy = joy2 = -1; nub.style.transform = ''; } });
   for (const [b, a] of [['a-b', 'b'], ['a-n', 'n']]) $(b).addEventListener('pointerdown', e => { e.preventDefault(); SND.unlock(); doAct(a); });
   $('a-e').addEventListener('pointerdown', e => { e.preventDefault(); $('emo').hidden = !$('emo').hidden; }); $('emo').innerHTML = EMO.map((t, i) => `<button class="s" data-i="${i}">${t}</button>`).join(''); $('emo').onclick = e => { const b = e.target.closest('button'); if (b){ C.send({ t: 'em', i: +b.dataset.i }); $('emo').hidden = true; } };
-  document.addEventListener('contextmenu', e => { if (TOUCH && !C.demo) e.preventDefault(); }); document.addEventListener('touchmove', e => { if (!C.demo && !e.target.closest('#over')) e.preventDefault(); }, { passive: false }); }
+  document.addEventListener('contextmenu', e => { if (TOUCH && !C.demo) e.preventDefault(); }); document.addEventListener('touchmove', e => { if (!C.demo && !e.target.closest('#over,#chat')) e.preventDefault(); }, { passive: false }); }
+
+/* ── 채팅: 엔터로 열고 닫음 ── */
+const CT = { open: false, at: 0, un: 0, comp: false, pend: false, tab: false };
+const chatOk = () => !!(C.st && C.st.cfg.chat !== false && (!C.demo || document.body.classList.contains('lobby')));
+const light = c => /^#[0-9a-f]{6}$/i.test(c || '') ? '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .52 + 255 * .48).toString(16).padStart(2, '0')).join('') : '#c9d6e2';   /* 어두운 바탕에서 읽히게 밝힌 색 */
+function chatBtn(){ $('c-btn').innerHTML = `<span>채팅</span>${CT.un ? `<i>${CT.un > 9 ? '9+' : CT.un}</i>` : ''}${TOUCH ? '' : '<kbd>Enter</kbd>'}`; }
+function chatUi(){ const ok = chatOk(); $('chat').hidden = !ok; document.body.classList.toggle('chaton', ok); if (!ok && CT.open) chatOpen(false); chatBtn(); }
+function chatReset(){ $('c-log').textContent = ''; $('c-in').value = ''; CT.un = 0; chatUi(); }
+function chatOpen(v){
+  if (v && !chatOk()) return; CT.open = v; CT.at = now(); $('chat').classList.toggle('open', v); document.body.classList.toggle('chatting', v); held.length = 0; gone1 = joy = joy2 = -1;
+  if (v){ CT.un = 0; chatBtn(); $('c-tip').textContent = TOUCH ? '' : C.demo ? '빈칸에서 엔터를 누르면 닫혀요' : '엔터로 보내고 닫기'; $('c-log').scrollTop = 1e6; if (!TOUCH) $('c-in').focus({ preventScroll: true }); } else $('c-in').blur();
+}
+function chatAdd(m, old){ const L = $('c-log'), e = document.createElement('p'), b = document.createElement('b'), end = L.scrollHeight - L.scrollTop - L.clientHeight < 40; b.textContent = m.name; b.style.color = light(m.c); e.append(b, m.x); L.append(e); while (L.children.length > 60) L.firstChild.remove(); if (end || !CT.open) L.scrollTop = 1e6; if (old === true) return e.classList.add('old'); if (!CT.open && m.id !== C.me){ CT.un++; chatBtn(); } setTimeout(() => e.classList.add('old'), 7000); }
+/* 글이 있으면 보내기, 빈칸이면 닫기. 경기 중에는 바로 움직일 수 있게 보낸 뒤 닫음 */
+function cSend(){ const x = $('c-in').value.trim(); $('c-in').value = ''; CT.pend = false; if (x) C.send({ t: 'chat', x }); if (!x || !C.demo) chatOpen(false); }
+$('c-btn').onclick = () => chatOpen(true); $('c-x').onclick = () => chatOpen(false); $('c-form').onsubmit = e => { e.preventDefault(); if (!CT.comp) cSend(); }; $('c-send').addEventListener('pointerdown', e => e.preventDefault());
+$('c-quick').innerHTML = ['나이스!', 'ㅋㅋㅋㅋ', '살려줘', '아깝다', '미안!', '한 판 더!'].map(q => `<button type="button">${q}</button>`).join(''); $('c-quick').onclick = e => { const b = e.target.closest('button'); if (b){ C.send({ t: 'chat', x: b.textContent }); if (!C.demo) chatOpen(false); } };
+/* 한글은 글자를 조합하는 중에 엔터를 누르면 조합이 끝난 뒤에 보냄 */
+{ const n = $('c-in'); n.addEventListener('compositionstart', () => CT.comp = true); n.addEventListener('compositionend', () => { CT.comp = false; if (CT.pend) setTimeout(() => { if (CT.pend) cSend(); }, 0); });
+  n.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') chatOpen(false); else if (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter'){ if (CT.comp || e.isComposing) CT.pend = true; else { e.preventDefault(); if (!e.repeat) cSend(); } } }); }
+/* Tab으로 버튼을 고른 상태의 엔터만 버튼을 누르고, 나머지는 채팅을 여닫음 */
+addEventListener('keydown', e => { if (e.key === 'Tab') CT.tab = true; if (e.key !== 'Enter' || !chatOk() || e.target.tagName === 'INPUT' || (CT.tab && /^(BUTTON|A)$/.test(e.target.tagName))) return; e.preventDefault(); if (e.repeat || now() - CT.at < 150) return; chatOpen(!CT.open); });
+addEventListener('pointerdown', e => { CT.tab = false; if (CT.open && !$('chat').contains(e.target) && (!C.demo || innerWidth <= 860)) chatOpen(false); }, true);
+/* 휴대폰 키보드가 올라온 높이만큼 채팅창을 올림 */
+if (window.visualViewport){ const f = () => { const v = visualViewport, r = document.documentElement.style; r.setProperty('--kb', Math.max(0, innerHeight - v.height - v.offsetTop) + 'px'); r.setProperty('--vvh', v.height + 'px'); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); f(); }
 
 /* ============================================================
    화면
    ============================================================ */
-const KEYS = '<dl class="kl"><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>이동 <small>두 개 누르면 대각선</small></dd><dt><kbd>Space</kbd></dt><dd>물풍선 놓기</dd><dt><kbd>Ctrl</kbd></dt><dd>아이템(바늘) 사용</dd><dt><kbd>1</kbd>~<kbd>4</kbd></dt><dd>한마디</dd></dl>'; $('keys').innerHTML = KEYS;
+const KEYS = '<dl class="kl"><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>이동 <small>두 개 누르면 대각선</small></dd><dt><kbd>Space</kbd></dt><dd>물풍선 놓기</dd><dt><kbd>Ctrl</kbd></dt><dd>아이템(바늘) 사용</dd><dt><kbd>1</kbd>~<kbd>4</kbd></dt><dd>한마디</dd><dt><kbd>Enter</kbd></dt><dd>채팅</dd></dl>'; $('keys').innerHTML = KEYS;
 const ITEMS = () => '<ul class="its">' + Object.keys(IT).map(k => `<li><img src="${ico(k)}" alt="">${({ m: '파워업', t: '거북이 (느림)', u: '해적거북이 (최고 속도)', x: '비누 (조작 반대)', n: '바늘 (탈출)', h: '방패 (1회)', k: '발차기 신발' })[k] || IT[k].n}</li>`).join('') + '</ul><p class="hint">거북이를 타면 걷는 것보다 느려지고, 해적거북이를 타면 최고 속도로 달려요. 둘 다 물줄기를 한 번 막아 줘요.</p><p class="hint">마지막 45초에는 바깥부터 물이 차오르고 하늘에서 물풍선과 아이템이 떨어져요.</p>';
 const ui = $('ui'), on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
 const snd = () => ['bgm', 'sfx'].map(k => `<button class="s fix" data-snd="${k}" aria-pressed="${SND.S[k]}">${k === 'bgm' ? '음악' : '효과음'} ${SND.S[k] ? '켜짐' : '꺼짐'}</button>`).join('');
 document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b){ SND.toggle(b.dataset.snd); document.querySelectorAll('[data-snd]').forEach(q => q.outerHTML = snd().match(new RegExp(`<button[^>]*data-snd="${q.dataset.snd}"[^]*?</button>`))[0]); } });
-function wait(t){ document.body.classList.remove('lobby'); ui.innerHTML = `<div class="home"><div class="card"><h2>${t}</h2><p class="hint">잠시만 기다려 주세요.</p></div></div>`; }
+function wait(t){ document.body.classList.remove('lobby'); chatUi(); ui.innerHTML = `<div class="home"><div class="card"><h2>${t}</h2><p class="hint">잠시만 기다려 주세요.</p></div></div>`; }
 function home(code = '', err = ''){
-  document.body.classList.remove('playing', 'lobby'); backdrop(); if (!C.demo) demo(); C.st = null; const name = keep.get('bath_name') || '';
+  document.body.classList.remove('playing', 'lobby'); backdrop(); if (!C.demo) demo(); C.st = null; chatReset(); const name = keep.get('bath_name') || '';
   ui.innerHTML = `<div class="home"><div class="card"><h1>물벼락 <span>목욕탕</span></h1><p class="lead">물풍선을 터뜨려 상대를 물방울에 가두고, 달려가서 톡! 갇힌 우리 편은 닿기만 해도 구할 수 있어요.</p>
   <label>닉네임<input type="text" id="i-n" maxlength="8" value="${esc(name)}" placeholder="8글자까지" autocomplete="off"></label>
   ${!code && savedRoom() ? `<button class="go" id="b-r" style="margin-bottom:8px">이전 방 이어하기 (${esc(savedRoom().code)})</button>` : ''}${code ? `<button class="go" id="b-j">${esc(code)} 방 들어가기</button>` : `<button class="go" id="b-h">방 만들기</button><span class="or"></span><div class="row"><input type="text" id="i-c" maxlength="5" placeholder="방 코드 5자리" autocomplete="off" autocapitalize="characters" aria-label="방 코드"><button class="s fix" id="b-j">들어가기</button></div>`}
@@ -826,7 +883,7 @@ function lobby(){
   ${h ? `<div class="col">${S.solo ? '' : `<section class="card"><h3>참가자 들어오는 곳</h3><div class="code">${S.code}</div><div class="qr" id="qr"></div><button class="s wide" id="b-c">참가 링크 복사</button></section>`}${help}</div><div class="col">${list}${pickCard}</div>
   <section class="card set">${show}<div class="opts maps"><button class="opt ${M ? '' : 'on'}" data-k="map" data-v='"rand"' aria-pressed="${!M}"><i>?</i>무작위</button>${Object.entries(MAPS).map(([k, m]) => `<button class="opt ${mk === k ? 'on' : ''}" data-k="map" data-v='"${k}"' aria-pressed="${mk === k}"><img src="${thumb(k)}" alt="">${m.n}</button>`).join('')}</div>
   <h3>경기 방식</h3><div class="opts">${Object.entries(FMT).map(([k, f]) => o('fmt', k, f.n, f.d)).join('')}</div>${F.t ? '' : `<h3>개인전 인원</h3><div class="opts">${[2, 3, 4, 6, 8].map(v => o('seat', v, v + '명')).join('')}</div>`}
-  <h3>우승 조건</h3><div class="opts q">${[1, 2, 3, 5].map(v => o('win', v, v + '승')).join('')}</div><h3>한 판 시간</h3><div class="opts">${[90, 120, 180].map(v => o('time', v, v === 90 ? '1분 30초' : v / 60 + '분')).join('')}</div><h3>빈자리</h3><div class="opts">${o('fill', true, '봇으로 채우기')}${o('fill', false, '비워 두기')}</div>${S.cfg.fill ? `<h3>봇 실력</h3><div class="opts">${['초보', '보통', '고수'].map((t, i) => o('lvl', i, t)).join('')}</div>` : ''}
+  <h3>우승 조건</h3><div class="opts q">${[1, 2, 3, 5].map(v => o('win', v, v + '승')).join('')}</div><h3>한 판 시간</h3><div class="opts">${[90, 120, 180].map(v => o('time', v, v === 90 ? '1분 30초' : v / 60 + '분')).join('')}</div><h3>채팅</h3><div class="opts">${o('chat', true, '켜기')}${o('chat', false, '끄기')}</div><h3>빈자리</h3><div class="opts">${o('fill', true, '봇으로 채우기')}${o('fill', false, '비워 두기')}</div>${S.cfg.fill ? `<h3>봇 실력</h3><div class="opts">${['초보', '보통', '고수'].map((t, i) => o('lvl', i, t)).join('')}</div>` : ''}
   ${can ? '' : '<p class="hint" style="margin-bottom:8px">상대가 한 명 이상 있어야 해요. 사람이 모자라면 빈자리를 봇으로 채워 보세요.</p>'}<button class="go" id="b-go" ${can ? '' : 'disabled'}>경기 시작</button></section>` : `<div class="col">${list}${info}</div><div class="col">${pickCard}${help}</div>`}</div>`; ui.scrollTop = top; backdrop(); avT = 0; avatars(now());
   if (h && !S.solo){ if (typeof qrcode !== 'undefined'){ const q = qrcode(0, 'M'); q.addData(url()); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } else $('qr').textContent = 'QR을 불러오지 못했어요. 링크를 복사해 주세요.'; on('b-c', async () => { try { await navigator.clipboard.writeText(url()); $('b-c').textContent = '복사했어요'; } catch(e){ prompt('이 주소를 복사하세요', url()); } }); }
   on('b-go', hostStart); on('b-x', leave); on('b-w', () => C.send({ t: 'want', v: !me.play })); SND.music('lobby');
@@ -838,6 +895,7 @@ function tools(){ $('tools').innerHTML = snd() + (C.host ? '<button class="s" id
 const ICO = {}; const ico = k => ICO[k] || (ICO[k] = (() => { const v = cv2(64, 64), c = v.getContext('2d'); c.translate(32, 32); icon(c, k, 62); return v.toDataURL(); })());
 const put = (id, h) => { const e = $(id); if (e.h !== h){ e.h = h; e.innerHTML = h; } };
 function hud(S){
+  { const w = innerWidth > innerHeight ? Math.round(document.querySelector('.side.l').clientWidth) : 230; if (w !== VW.chw){ VW.chw = w; document.documentElement.style.setProperty('--chw', w + 'px'); } }
   const t = S.tm / 100, l = Math.max(0, Math.ceil(VW.inf.time - Math.max(0, t))), hot = l <= LAST; $('clock').className = hot ? 'hot' : ''; put('clock', `${l / 60 | 0}:${String(l % 60).padStart(2, '0')}<small>${hot ? '막판! 물이 차올라요' : `${C.round}라운드, ${MAPS[VW.inf.map].n}`}</small>`); if (hot) SND.music('fast');
   { const p = S.p.find(p => p[0] === C.me); if (p && p[5] === 1 && p[12] < 45 && !C.over && now() - (VW.tk || 0) > (p[12] < 20 ? 260 : 480)){ VW.tk = now(); SND.fx('tick'); } if (l <= 5 && l > 0 && l !== VW.ls && !C.over){ VW.ls = l; SND.fx('cnt'); } }
   if (t < 0){ const k = Math.ceil(-t); if (k !== cnt && k <= 3){ cnt = k; mid(k); SND.fx('cnt'); } }

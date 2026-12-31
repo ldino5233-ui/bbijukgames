@@ -139,18 +139,18 @@ const TOUCH = matchMedia('(pointer:coarse)').matches; if (TOUCH) document.body.c
 const store = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} } };
 const keep = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
 
-const W = 15, V = 13, FUSE = 2.8, BLAST = .42, D = [[1, 0], [0, 1], [-1, 0], [0, -1]];   /* 방향: 0 오른쪽, 1 아래, 2 왼쪽, 3 위 */
+const W = 15, V = 13, FUSE = 2.5, BLAST = .42, D = [[1, 0], [0, 1], [-1, 0], [0, -1]];   /* 방향: 0 오른쪽, 1 아래, 2 왼쪽, 3 위 */
 const ix = (x, y) => y * W + x, inb = (x, y) => x >= 0 && y >= 0 && x < W && y < V;
-const spd = l => 2.3 + .4 * l;   /* 속도 단계 → 1초에 가는 칸 수 */
+const spd = l => 2.7 + .4 * l;   /* 속도 단계 → 1초에 가는 칸 수 */
 
 /* 캐릭터 6종. n 물풍선 개수, r 물줄기, s 속도 = [시작, 최대] */
 const CH = [
-  { id: 'octo',  n: '퐁퐁', type: '개수형', bio: '양손 가득 물풍선, 물안경까지 준비 끝!', b: [2, 9], r: [1, 6], s: [4, 8], c: '#1e9fc4', skill: '줄줄이 풍선', cd: 13, sd: '앞쪽으로 물풍선 3개를 한 줄로 깔아요.', pas: '양손 풍선', pd: '물풍선 2개로 시작해 9개까지 놓을 수 있어요.' },
-  { id: 'duck',  n: '리리', type: '스피드형', bio: '토끼 귀를 쫑긋, 눈 깜짝할 사이에 깡총!', b: [1, 6], r: [1, 7], s: [5, 9], c: '#e8658c', skill: '깡총 질주', cd: 8, sd: '바라보는 쪽으로 순식간에 달려요. 물풍선도 뚫고 지나가요.', pas: '빠른 발', pd: '처음부터 발이 빠르고, 최고 속도도 가장 높아요.' },
-  { id: 'hippo', n: '라온', type: '파워형', bio: '일단 크게 터뜨리고 보는 호랑이 기운', b: [1, 6], r: [2, 9], s: [4, 7], c: '#e8781e', skill: '어흥 왕풍선', cd: 14, sd: '주변 3×3칸까지 터지고 상자를 뚫고 나가는 큰 물풍선을 놓아요.', pas: '굵은 물줄기', pd: '물줄기가 2칸에서 시작해 9칸까지 늘어나요.' },
-  { id: 'turtle', n: '치치', type: '방어형', bio: '졸려 보여도 웬만해선 안 당해요', b: [1, 8], r: [1, 7], s: [4, 7], c: '#8a68cc', skill: '꿈방울', cd: 12, sd: '1.6초 동안 꿈방울 속에서 물줄기를 막아요. 그동안은 못 움직여요.', pas: '느긋한 숨', pd: '물방울에 갇혀도 3초를 더 버텨요.' },
-  { id: 'otter', n: '쿠쿠', type: '기술형', bio: '배낭 속에 작전이 가득한 개구리 탐험가', b: [1, 7], r: [1, 7], s: [5, 8], c: '#4f9a35', skill: '풍선 던지기', cd: 6, sd: '물풍선을 4칸 앞으로 던져요. 벽과 상자도 넘어가요.', pas: '발차기', pd: '신발 없이도 처음부터 물풍선을 차서 밀 수 있어요.' },
-  { id: 'bana', n: '바나', type: '함정형', bio: '바나나 물풍선을 들고 다니는 미끄럼 장난꾸러기', b: [1, 8], r: [1, 7], s: [5, 8], c: '#c98f00', skill: '바나나 껍질', cd: 11, sd: '발밑에 껍질을 깔아요. 밟은 적은 쭉 미끄러져 1초쯤 꼼짝 못 해요.', pas: '미끄럼 고수', pd: '얼음, 물살, 컨베이어, 바나나 껍질에 미끄러지지 않아요.' }
+  { id: 'octo',  n: '퐁퐁', type: '개수형', bio: '양손 가득 물풍선, 물안경까지 준비 끝!', b: [3, 9], r: [2, 6], s: [4, 8], c: '#1e9fc4', skill: '줄줄이 풍선', cd: 13, sd: '앞쪽으로 물풍선 3개를 한 줄로 깔아요.', pas: '양손 풍선', pd: '물풍선 3개로 시작해 9개까지 놓을 수 있어요.' },
+  { id: 'duck',  n: '리리', type: '스피드형', bio: '토끼 귀를 쫑긋, 눈 깜짝할 사이에 깡총!', b: [2, 6], r: [2, 7], s: [5, 9], c: '#e8658c', skill: '깡총 질주', cd: 8, sd: '바라보는 쪽으로 순식간에 달려요. 물풍선도 뚫고 지나가요.', pas: '빠른 발', pd: '처음부터 발이 빠르고, 최고 속도도 가장 높아요.' },
+  { id: 'hippo', n: '라온', type: '파워형', bio: '일단 크게 터뜨리고 보는 호랑이 기운', b: [2, 6], r: [3, 9], s: [4, 7], c: '#e8781e', skill: '어흥 왕풍선', cd: 14, sd: '주변 3×3칸까지 터지고 상자를 뚫고 나가는 큰 물풍선을 놓아요.', pas: '굵은 물줄기', pd: '물줄기가 3칸에서 시작해 9칸까지 늘어나요.' },
+  { id: 'turtle', n: '치치', type: '방어형', bio: '졸려 보여도 웬만해선 안 당해요', b: [2, 8], r: [2, 7], s: [4, 7], c: '#8a68cc', skill: '꿈방울', cd: 14, sd: '1.6초 동안 꿈방울 속에서 물줄기를 막아요. 그동안은 못 움직여요.', pas: '느긋한 숨', pd: '물방울에 갇혀도 3초를 더 버텨요.' },
+  { id: 'otter', n: '쿠쿠', type: '기술형', bio: '배낭 속에 작전이 가득한 개구리 탐험가', b: [2, 7], r: [2, 7], s: [5, 8], c: '#4f9a35', skill: '풍선 던지기', cd: 6, sd: '물풍선을 4칸 앞으로 던져요. 벽과 상자도 넘어가요.', pas: '발차기', pd: '신발 없이도 처음부터 물풍선을 차서 밀 수 있어요.' },
+  { id: 'bana', n: '바나', type: '함정형', bio: '바나나 물풍선을 들고 다니는 미끄럼 장난꾸러기', b: [2, 8], r: [2, 7], s: [5, 8], c: '#c98f00', skill: '바나나 껍질', cd: 11, sd: '발밑에 껍질을 깔아요. 밟은 적은 쭉 미끄러져 1초쯤 꼼짝 못 해요.', pas: '미끄럼 고수', pd: '얼음, 물살, 컨베이어, 바나나 껍질에 미끄러지지 않아요.' }
 ];
 const TEAMS = [{ n: '빨강팀', c: '#d9432f' }, { n: '파랑팀', c: '#2673d9' }, { n: '초록팀', c: '#238a45' }, { n: '노랑팀', c: '#f2b41c', t: '#123a3d' }];
 const FFAC = ['#d9432f', '#2673d9', '#238a45', '#f2b41c', '#8b4fc4', '#ef7bab', '#19a7a0', '#5a4a42'];
@@ -158,22 +158,22 @@ const FMT = { ffa: { n: '개인전', d: '모두가 적', t: 0 }, '2x2': { n: '2 
 const EMO = ['살려줘!', 'ㅋㅋㅋ', '이리 와!', '미안!'];
 /* 아이템: w 나올 비중 */
 const IT = { b: { n: '물풍선 +1', w: 27 }, r: { n: '물줄기 +1', w: 25 }, s: { n: '이동속도 +1', w: 24 }, m: { n: '파워업! 물줄기 최대', w: 4 }, k: { n: '발차기 신발', w: 9 }, t: { n: '거북이 탑승', w: 8 }, u: { n: '해적거북이 탑승!', w: 5 }, n: { n: '바늘', w: 5 }, h: { n: '방패', w: 4 }, x: { n: '어질어질 비누', w: 3 } }, ITW = Object.values(IT).reduce((a, i) => a + i.w, 0);
-/* 탈것: 1 거북이(느긋하지만 한 번 막아 줌), 2 해적거북이(아주 빠르고 한 번 막아 줌) */
-const RIDE = [0, 4, 10], pace = p => p.ride ? RIDE[p.ride] : p.sp;
+/* 탈것: 1 거북이(걷는 것보다 느림), 2 해적거북이(누구보다 빠른 최고 속도). 둘 다 물줄기를 한 번 막아 줌 */
+const RIDE = [0, 1.2, 11], pace = p => p.ride ? RIDE[p.ride] : p.sp;
 
 /* 맵: 위 7줄만 적고 아래는 거울처럼 뒤집음. # 기둥, p 밀리는 상자, . 빈칸(상자가 무작위로 채워짐), _ 항상 빈칸
    ov = s 수증기, > v < ^ 물살 */
 const MAPS = {
-  hot: { n: '온탕', d: '물통이 가득한 기본 맵', fl: ['#d6f0ea', '#c4e6de'], den: 0.9, box: 'basin', g: ['...............', '.#...#...#...#.', '...............', '...#...#...#...', '...............', '.....#...#.....', '...............'] },
-  store: { n: '수건 창고', d: '상자를 밀어 길을 막아요', fl: ['#f3e3c3', '#ecd8b0'], den: 0.9, box: 'crate', g: ['...............', '.#.p.......p.#.', '...............', '...p..#.#..p...', '...............', '.p...#...#...p.', '..p...___...p..'] },
-  sauna: { n: '수증기 사우나', d: '수증기 속에 숨을 수 있어요', fl: ['#e9c79c', '#dfb988'], den: 0.9, box: 'stone', g: ['...............', '..#.........#..', '...............', '.....#...#.....', '...............', '.#...........#.', '.......#.......'], ov: ['...............', '...............', '..sss.....sss..', '..sss.....sss..', '..ss.......ss..', '......sss......', '......sss......'] },
-  slide: { n: '유수풀', d: '물살이 사람과 풍선을 밀어요', fl: ['#bfe6f5', '#aedcf0'], den: 0.95, box: 'tube', g: ['...............', '...#.......#...', '..___________..', '.._........._..', '.._..#...#.._..', '.._........._..', '.._....#...._..'], ov: ['...............', '...............', '..>>>>>>>>>>v..', '..^.........v..', '..^.........v..', '..^.........v..', '..^.........v..'] },
-  ice: { n: '얼음 썰매장', d: '얼음 위에서 미끄러져요', fl: ['#eef7fc', '#e0eff8'], den: 0.88, box: 'snow', g: ['...............', '..#.........#..', '...............', '......#.#......', '...............', '...#.......#...', '...............'], ov: ['...............', '...............', '...iiiiiiiii...', '...iiiiiiiii...', '..iiiiiiiiiii..', '..iiiiiiiiiii..', '..iiiiiiiiiii..'] },
-  camp: { n: '캠핑 숲', d: '풀숲에 숨어 기습해요', fl: ['#b9dc8a', '#acd27c'], den: 0.9, box: 'log', hide: 1, g: ['...............', '.#..#.....#..#.', '...............', '......#.#......', '...............', '..#.........#..', '...............'], ov: ['...............', '......sss......', '......sss......', '..ss.......ss..', '..ss.......ss..', '...............', '....ss...ss....'] },
-  candy: { n: '과자 공장', d: '컨베이어에 실려 가요', fl: ['#fde4ea', '#f9d5de'], den: 0.95, box: 'cake', belt: '#a592ae', g: ['...............', '.#...#...#...#.', '...............', '_______________', '...............', '...#...#...#...', '...............'], ov: ['...............', '...............', '...............', '>>>>>>>>>>>>>>>', '...............', '...............', '...............'] },
-  beach: { n: '모래 해변', d: '모래성과 미는 상자', fl: ['#f8e4b0', '#f3dba0'], den: 0.86, box: 'castle', g: ['...............', '..p..#...#..p..', '...............', '....p.....p....', '..#.........#..', '...............', '......p#p......'] },
-  space: { n: '우주 정거장', d: '포털로 순간이동해요', fl: ['#3d4677', '#363f6d'], den: 0.92, box: 'capsule', pt: [[4, 3, 10, 9], [10, 3, 4, 9]], g: ['...............', '..#..#...#..#..', '...............', '...#_....._#...', '...............', '.......#.......', '...............'] },
-  night: { n: '야시장 골목', d: '등롱이 빼곡한 골목', fl: ['#6d5a78', '#645270'], den: 0.92, box: 'lamp', g: ['...............', '.#.#.......#.#.', '...............', '...............', '.#...#...#...#.', '...............', '.......#.......'] }
+  hot: { n: '온탕', d: '물통이 가득한 기본 맵', fl: ['#d6f0ea', '#c4e6de'], den: .66, box: 'basin', g: ['...............', '.#...#...#...#.', '...............', '...#...#...#...', '...............', '.....#...#.....', '...............'] },
+  store: { n: '수건 창고', d: '상자를 밀어 길을 막아요', fl: ['#f3e3c3', '#ecd8b0'], den: .66, box: 'crate', g: ['...............', '.#.p.......p.#.', '...............', '...p..#.#..p...', '...............', '.p...#...#...p.', '..p...___...p..'] },
+  sauna: { n: '수증기 사우나', d: '수증기 속에 숨을 수 있어요', fl: ['#e9c79c', '#dfb988'], den: .66, box: 'stone', g: ['...............', '..#.........#..', '...............', '.....#...#.....', '...............', '.#...........#.', '.......#.......'], ov: ['...............', '...............', '..sss.....sss..', '..sss.....sss..', '..ss.......ss..', '......sss......', '......sss......'] },
+  slide: { n: '유수풀', d: '물살이 사람과 풍선을 밀어요', fl: ['#bfe6f5', '#aedcf0'], den: .71, box: 'tube', g: ['...............', '...#.......#...', '..___________..', '.._........._..', '.._..#...#.._..', '.._........._..', '.._....#...._..'], ov: ['...............', '...............', '..>>>>>>>>>>v..', '..^.........v..', '..^.........v..', '..^.........v..', '..^.........v..'] },
+  ice: { n: '얼음 썰매장', d: '얼음 위에서 미끄러져요', fl: ['#eef7fc', '#e0eff8'], den: .65, box: 'snow', g: ['...............', '..#.........#..', '...............', '......#.#......', '...............', '...#.......#...', '...............'], ov: ['...............', '...............', '...iiiiiiiii...', '...iiiiiiiii...', '..iiiiiiiiiii..', '..iiiiiiiiiii..', '..iiiiiiiiiii..'] },
+  camp: { n: '캠핑 숲', d: '풀숲에 숨어 기습해요', fl: ['#b9dc8a', '#acd27c'], den: .66, box: 'log', hide: 1, g: ['...............', '.#..#.....#..#.', '...............', '......#.#......', '...............', '..#.........#..', '...............'], ov: ['...............', '......sss......', '......sss......', '..ss.......ss..', '..ss.......ss..', '...............', '....ss...ss....'] },
+  candy: { n: '과자 공장', d: '컨베이어에 실려 가요', fl: ['#fde4ea', '#f9d5de'], den: .71, box: 'cake', belt: '#a592ae', g: ['...............', '.#...#...#...#.', '...............', '_______________', '...............', '...#...#...#...', '...............'], ov: ['...............', '...............', '...............', '>>>>>>>>>>>>>>>', '...............', '...............', '...............'] },
+  beach: { n: '모래 해변', d: '모래성과 미는 상자', fl: ['#f8e4b0', '#f3dba0'], den: .64, box: 'castle', g: ['...............', '..p..#...#..p..', '...............', '....p.....p....', '..#.........#..', '...............', '......p#p......'] },
+  space: { n: '우주 정거장', d: '포털로 순간이동해요', fl: ['#3d4677', '#363f6d'], den: .68, box: 'capsule', pt: [[4, 3, 10, 9], [10, 3, 4, 9]], g: ['...............', '..#..#...#..#..', '...............', '...#_....._#...', '...............', '.......#.......', '...............'] },
+  night: { n: '야시장 골목', d: '등롱이 빼곡한 골목', fl: ['#6d5a78', '#645270'], den: .68, box: 'lamp', g: ['...............', '.#.#.......#.#.', '...............', '...............', '.#...#...#...#.', '...............', '.......#.......'] }
 };
 for (const k in MAPS){ const m = MAPS[k]; m.g = m.g.map(r => r.slice(0, W).padEnd(W, '.')); m.rows = m.g.concat(m.g.slice(0, 6).reverse()); const o = m.ov || Array(7).fill('.'.repeat(W)); m.over = o.concat(o.slice(0, 6).reverse().map(r => r.replace(/>/g, 'L').replace(/L/g, '<').replace(/[v^]/g, c => c))).join(''); }
 MAPS.slide.over = MAPS.slide.over.split('').map((c, i) => { const x = i % W, y = i / W | 0; if (y === 10 && x === 2) return '^'; if (y === 10 && x > 2 && x <= 12) return '<'; return c; }).join('');
@@ -230,7 +230,7 @@ function newGame(list, opt){
   for (let i = 0; i < 195; i++) if (grid[i] === '_') grid[i] = '.';
   for (const [x, y] of SPAWN) for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (inb(x + a, y + b) && grid[ix(x + a, y + b)] !== '#') grid[ix(x + a, y + b)] = '.';
   const L = list.slice().sort((a, b) => a.team - b.team), rot = Math.random() * 8 | 0;
-  L.forEach((q, i) => { const [x, y] = SPAWN[(Math.floor(i * 8 / L.length) + rot) % 8], c = CH[q.ch]; G.pl.push({ ...q, x: x + .5, y: y + .5, d: y > 6 ? 3 : 1, mv: 0, st: 0, n: c.b[0], r: c.r[0], sp: c.s[0], glove: c.id === 'otter', needle: 0, shield: 0, soap: 0, inv: 0, dash: 0, shell: 0, stun: 0, ride: 0, cd: 3, trap: 0, by: 0, pops: 0, saves: 0, got: [], cn: 0, last: 0, think: rnd(0, .3), path: [] }); });
+  L.forEach((q, i) => { const [x, y] = SPAWN[(Math.floor(i * 8 / L.length) + rot) % 8], c = CH[q.ch]; G.pl.push({ ...q, x: x + .5, y: y + .5, d: y > 6 ? 3 : 1, mv: 0, st: 0, n: c.b[0], r: c.r[0], sp: c.s[0], glove: c.id === 'otter', needle: 0, shield: 0, soap: 0, inv: 0, dash: 0, shell: 0, stun: 0, broke: 0, ride: 0, cd: 3, trap: 0, by: 0, pops: 0, saves: 0, got: [], cn: 0, last: 0, think: rnd(0, .3), path: [] }); });
   return G;
 }
 const balAt = (G, x, y) => G.bl.find(b => !b.fly && Math.floor(b.x) === x && Math.floor(b.y) === y);
@@ -247,7 +247,8 @@ function explode(G, first){
   while (q.length){ const b = q.shift(); for (const [x, y, k] of rays(G, b, boxes)){ const i = ix(x, y); if (!cells.has(i)) cells.set(i, { k, o: b.o }); else if (cells.get(i).k !== k) cells.get(i).k = 0; const c = balAt(G, x, y); if (c && !seen.has(c)){ seen.add(c); q.push(c); } } }
   G.bl = G.bl.filter(b => !seen.has(b));
   for (const i of cells.keys()) if (G.items[i]) delete G.items[i];
-  for (const i of boxes){ G.grid[i] = '.'; if (Math.random() < .52){ let r = Math.random() * ITW; for (const k in IT) if ((r -= IT[k].w) < 0){ G.items[i] = k; break; } } }
+  { const o = G.pl.find(p => p.id === first.o); if (o) o.broke += boxes.size; }
+  for (const i of boxes){ G.grid[i] = '.'; if (Math.random() < .62){ let r = Math.random() * ITW; for (const k in IT) if ((r -= IT[k].w) < 0){ G.items[i] = k; break; } } }
   G.blasts.push({ cells, t: BLAST, fresh: new Set(boxes) });
   G.ev.push({ k: 'boom', n: seen.size, c: [...cells].map(([i, c]) => [i, c.k]), x: [...boxes] });
 }
@@ -259,7 +260,7 @@ function trap(G, p, by, sink){
   if (p.st || (!sink && (p.inv > 0 || p.shell > 0))) return; if (!sink && p.ride){ p.ride = 0; p.inv = 1.3; G.ev.push({ k: 'dis', id: p.id }); return; } if (!sink && p.shield){ p.shield = 0; p.inv = 1; G.ev.push({ k: 'shield', id: p.id }); return; }
   p.st = 1; p.ride = 0; p.dash = p.shell = p.stun = 0; p.trap = sink ? 5 : CH[p.ch].id === 'turtle' ? 9 : 6; p.tt = p.trap; p.age = 0; p.by = by; p.sink = !!sink; p.path = []; p.nw = rnd(.6, 2.2); G.ev.push({ k: 'trap', id: p.id, by });
 }
-function release(G, p, by){ p.st = 0; p.inv = 1.2; p.think = 0; if (by) by.saves++; G.ev.push({ k: 'free', id: p.id, by: by ? by.id : 0 }); }
+function release(G, p, by){ p.st = 0; p.inv = 1.2; p.think = 0; if (by) by.saves++; G.ev.push({ k: 'free', id: p.id, by: by ? by.id : 0, pin: !by }); }
 function kill(G, p, by){
   p.st = 2; p.dt = G.t; if (by && by.team !== p.team) by.pops++; G.ev.push({ k: 'pop', id: p.id, by: by ? by.id : 0, x: p.x, y: p.y });
   const free = []; for (let i = 0; i < 195; i++) if (G.grid[i] === '.' && !G.items[i] && !balAt(G, i % W, i / W | 0)) free.push(i);   /* 모은 아이템 절반을 흘림 */
@@ -297,12 +298,12 @@ function setPos(G, p, m){
   p.x = m.x; p.y = m.y; p.d = m.d & 3; p.v = Number.isInteger(m.v) ? m.v & 7 : p.d * 2; p.mv = m.m ? 1 : 0;
 }
 const ringOf = i => Math.min(i % W, W - 1 - i % W, i / W | 0, V - 1 - (i / W | 0));
-const floodAt = (G, r) => G.time - 60 + r * 9;   /* 마지막 1분: 바깥 줄부터 9초마다 물이 차오름 */
+const LAST = 45, RINGS = 5, floodAt = (G, r) => G.time - LAST + r * 6;   /* 마지막 45초: 바깥 줄부터 6초마다 물이 차오르고 가운데 5×3칸은 끝까지 남음 */
 function tick(G, dt){
   G.t += dt; if (G.done){ G.done.t += dt; } if (G.t < 0) return; if (G.t - dt < 0) G.ev.push({ k: 'go' });
   /* 물풍선 */
   for (const b of G.bl){
-    if (b.fly){ b.fly.t += dt; const q = Math.min(1, b.fly.t / b.fly.d); b.x = b.fly.x0 + (b.fly.x1 - b.fly.x0) * q; b.y = b.fly.y0 + (b.fly.y1 - b.fly.y0) * q; if (q >= 1){ const x = Math.floor(b.fly.x1), y = Math.floor(b.fly.y1); b.fly = null; if (solid(G, x, y)){ b.t = 0; } G.ev.push({ k: 'land' }); } continue; }
+    if (b.fly){ b.fly.t += dt; const q = Math.min(1, b.fly.t / b.fly.d); b.x = b.fly.x0 + (b.fly.x1 - b.fly.x0) * q; b.y = b.fly.y0 + (b.fly.y1 - b.fly.y0) * q; if (q >= 1){ const x = Math.floor(b.fly.x1), y = Math.floor(b.fly.y1); b.fly = null; if (solid(G, x, y)){ b.t = 0; } G.ev.push({ k: 'land', x: b.x }); } continue; }
     if (!b.mv){ const f = FLOW[G.over[ix(Math.floor(b.x), Math.floor(b.y))]]; if (f != null){ const nx = Math.floor(b.x) + D[f][0], ny = Math.floor(b.y) + D[f][1]; if (clear(G, nx, ny)) b.mv = { d: f, v: 1.8, one: true }; } }
     if (b.mv){ const [dx, dy] = D[b.mv.d]; let go = b.mv.v * dt; while (go > 0 && b.mv){ const cx = Math.floor(b.x) + .5, cy = Math.floor(b.y) + .5, rem = (cx - b.x) * dx + (cy - b.y) * dy;
         if (rem > 1e-6){ const q = Math.min(go, rem); b.x += dx * q; b.y += dy * q; go -= q; if (q === rem || rem - q < 1e-6){ b.x = cx; b.y = cy; if (b.mv.one){ b.mv = null; break; } } continue; }
@@ -320,16 +321,20 @@ function tick(G, dt){
   for (const p of G.pl) if (!p.st){ const i = ix(Math.floor(p.x), Math.floor(p.y)), k = G.items[i]; if (!k) continue; delete G.items[i]; const c = CH[p.ch]; if (!'xtu'.includes(k)) p.got.push(k); if (k === 't' && p.ride < 2) p.ride = 1; if (k === 'u') p.ride = 2;
     if (k === 'b') p.n = Math.min(c.b[1], p.n + 1); if (k === 'r') p.r = Math.min(c.r[1], p.r + 1); if (k === 's') p.sp = Math.min(c.s[1], p.sp + 1); if (k === 'm') p.r = c.r[1]; if (k === 'k') p.glove = true; if (k === 'n') p.needle = Math.min(2, p.needle + 1); if (k === 'h') p.shield = 1; if (k === 'x') p.soap = 5; G.ev.push({ k: 'item', id: p.id, i: k }); }
   if (MAPS[G.map].pt) for (const p of G.pl) if (!p.st && !(p.dash > 0)){ const i = ix(Math.floor(p.x), Math.floor(p.y)); if (p.port != null){ if (p.port !== i) p.port = null; continue; } const j = twin(G.map, i); if (j < 0 || G.grid[j] !== '.' || Math.hypot(p.x % 1 - .5, p.y % 1 - .5) > .28) continue; G.ev.push({ k: 'warp', id: p.id, a: i, b: j }); p.x = j % W + .5; p.y = (j / W | 0) + .5; p.port = j; p.cn++; p.path = []; p.think = 0; }
+  /* 막판 보급: 마른 자리에 아이템이 떨어짐 */
+  if (G.t > G.time - LAST && !G.done && (G.sup = (G.sup || 0) - dt) <= 0){ G.sup = 2.2; const f = []; for (let i = 0; i < 195; i++) if (G.grid[i] === '.' && ringOf(i) > G.ring && !G.items[i] && !balAt(G, i % W, i / W | 0)) f.push(i); if (f.length){ const i = pick(f); G.items[i] = pick(['r', 'b', 's', 'm', 'k', 'u', 'n', 'h']); G.ev.push({ k: 'drop', i }); } }
+  /* 막판 물풍선 세례: 하늘에서 떨어지고 점점 잦아짐. 주인이 없어 모두에게 위험 */
+  if (G.t > G.time - LAST && !G.done && (G.rain = (G.rain == null ? 2 : G.rain) - dt) <= 0){ const h = (G.t - G.time + LAST) / LAST; G.rain = 1.7 - h * 1.15; const f = [], near = G.pl.filter(p => !p.st); for (let i = 0; i < 195; i++) if (ringOf(i) > G.ring && clear(G, i % W, i / W | 0, true)) f.push(i); if (f.length && near.length){ const q = pick(near), nb = f.filter(i => Math.abs(i % W + .5 - q.x) + Math.abs((i / W | 0) + .5 - q.y) < 3.2), i = pick(nb.length && Math.random() < .6 ? nb : f), x = i % W + .5, y = (i / W | 0) + .5; G.bl.push({ id: G.bid++, x, y, t: 2.1, r: h > .5 ? 3 : 2, o: 0, big: false, free: true, mv: null, fly: { x0: x, y0: y, x1: x, y1: y, t: 0, d: .5 } }); G.ev.push({ k: 'rain', x }); } }
   /* 차오르는 물 */
-  while (G.ring < 7 && G.t >= floodAt(G, G.ring)){ const r = G.ring++; for (let i = 0; i < 195; i++) if (ringOf(i) === r && G.grid[i] !== '#'){ G.grid[i] = '~'; delete G.items[i]; } G.bl = G.bl.filter(b => G.grid[ix(Math.floor(b.x), Math.floor(b.y))] !== '~' && !(b.fly && G.grid[ix(Math.floor(b.fly.x1), Math.floor(b.fly.y1))] === '~')); G.ev.push({ k: 'flood', r }); }
+  while (G.ring < RINGS && G.t >= floodAt(G, G.ring)){ const r = G.ring++; for (let i = 0; i < 195; i++) if (ringOf(i) === r && G.grid[i] !== '#'){ G.grid[i] = '~'; delete G.items[i]; } G.bl = G.bl.filter(b => G.grid[ix(Math.floor(b.x), Math.floor(b.y))] !== '~' && !(b.fly && G.grid[ix(Math.floor(b.fly.x1), Math.floor(b.fly.y1))] === '~')); G.ev.push({ k: 'flood', r }); }
   for (const p of G.pl) if (G.grid[ix(Math.floor(p.x), Math.floor(p.y))] === '~'){ if (!p.st) trap(G, p, 0, true); else if (p.st === 1 && !p.sink){ p.sink = true; p.trap = Math.min(p.trap, 5); } }
   /* 갇힌 사람: 같은 편이 닿으면 구출, 적이 닿으면 탈락 */
   for (const p of G.pl) if (p.st === 1){ p.trap -= dt; p.age += dt; const by = G.pl.find(q => q.id === p.by);
     if (p.trap <= 0){ kill(G, p, by); continue; } if (p.age < .45) continue; const o = G.pl.filter(q => !q.st && q !== p && Math.hypot(q.x - p.x, q.y - p.y) < .68).sort((a, b) => (b.team === p.team) - (a.team === p.team))[0]; if (o){ if (o.team === p.team) release(G, p, o); else kill(G, p, o); } }
-  if (!G.done){ const t = new Set(G.pl.filter(p => p.st < 2).map(p => p.team)); if (t.size < 2){ G.done = { t: 0, win: t.size ? [...t][0] : lastTeam(G) }; G.ev.push({ k: 'over', w: G.done.win }); } }
+  if (!G.done){ const t = new Set(G.pl.filter(p => p.st < 2).map(p => p.team)); if (t.size < 2 || G.t >= G.time){ G.done = { t: 0, win: t.size === 1 ? [...t][0] : lastTeam(G), judge: t.size !== 1 }; G.ev.push({ k: 'over', w: G.done.win }); } }
 }
-/* 동시에 전멸하면 잡은 수가 많은 쪽이 승리, 그것도 같으면 무승부 */
-function lastTeam(G){ const m = {}; for (const p of G.pl){ const q = m[p.team] || (m[p.team] = { t: 0, n: 0 }); q.t = Math.max(q.t, p.dt); q.n += p.pops; } const e = Object.entries(m).filter(([, q]) => q.t > G.t - .5).sort((a, b) => b[1].n - a[1].n); return e.length === 1 || (e.length && e[0][1].n > e[1][1].n) ? +e[0][0] : -1; }
+/* 시간이 끝나거나 동시에 전멸하면 판정: 남은 사람 → 잡은 수 → 부순 블록 수. 모두 같으면 무승부 */
+function lastTeam(G){ const m = {}; for (const p of G.pl){ const q = m[p.team] || (m[p.team] = { t: 0, a: 0, n: 0, b: 0 }); q.t = Math.max(q.t, p.st < 2 ? 1e9 : p.dt); q.a += p.st < 2; q.n += p.pops; q.b += p.broke; } const e = Object.entries(m).filter(([, q]) => q.t > G.t - .5).sort(([, a], [, b]) => b.a - a.a || b.n - a.n || b.b - a.b), [x, y] = e; return !x ? -1 : !y || x[1].a !== y[1].a || x[1].n !== y[1].n || x[1].b !== y[1].b ? +x[0] : -1; }
 const clear2 = (G, b, x, y) => !solid(G, x, y) && !G.bl.some(q => q !== b && !q.fly && Math.floor(q.x) === x && Math.floor(q.y) === y) && !G.pl.some(p => p.st < 2 && Math.floor(p.x) === x && Math.floor(p.y) === y);
 
 /* ── 봇 ─────────────────────────────────────────── */
@@ -337,7 +342,7 @@ function danger(G, extra){
   const dm = new Float32Array(195).fill(99), bs = G.bl.concat(extra || []).map(b => ({ b: b.fly ? { ...b, x: b.fly.x1, y: b.fly.y1 } : b, t: b.t, c: null })); for (const q of bs) q.c = rays(G, q.b).map(c => ix(c[0], c[1]));
   for (let k = 0; k < 3; k++) for (const a of bs) for (const z of bs) if (z.t > a.t && a.c.includes(ix(Math.floor(z.b.x), Math.floor(z.b.y)))) z.t = a.t;
   for (const q of bs) for (const i of q.c) dm[i] = Math.min(dm[i], Math.max(0, q.t)); for (const s of G.blasts) for (const i of s.cells.keys()) dm[i] = 0;
-  if (G.ring < 7){ const l = floodAt(G, G.ring) - G.t; if (l < 4.5) for (let i = 0; i < 195; i++) if (ringOf(i) === G.ring) dm[i] = Math.min(dm[i], l); } return dm;
+  if (G.ring < RINGS){ const l = floodAt(G, G.ring) - G.t; if (l < 4.5) for (let i = 0; i < 195; i++) if (ringOf(i) === G.ring) dm[i] = Math.min(dm[i], l); } return dm;
 }
 function flood(G, p, dm, extra){
   const s = ix(Math.floor(p.x), Math.floor(p.y)), dist = new Int16Array(195).fill(-1), prev = new Int16Array(195).fill(-1), q = [s], v = spd(pace(p)); dist[s] = 0;
@@ -358,16 +363,18 @@ function bot(G, p, dt){
 }
 function think(G, p){
   const L = G.lvl, dm = danger(G), f = flood(G, p, dm), c = CH[p.ch].id, foes = G.pl.filter(q => q.st < 2 && q.team !== p.team);
+  if (dm[f.s] < 90 && !p.saw){ p.saw = true; if (Math.random() < [.3, .13, .04][L]) p.blind = G.t + rnd(.7, 1.5); } if (dm[f.s] > 90) p.saw = false;
+  if (p.blind > G.t && dm[f.s] < 90) return;   /* 사람처럼 한눈팔기 */
   if (dm[f.s] < 90){
     if (c === 'turtle' && dm[f.s] < .35 && L) act(G, p, { a: 's' });
     let b = -1, bs = 1e9; for (const i of f.q) if (dm[i] > 90 && f.dist[i] < bs){ bs = f.dist[i]; b = i; }
     if (b < 0){ let m = dm[f.s]; for (const i of f.q) if (dm[i] > m + .2){ m = dm[i]; b = i; } } if (b >= 0) p.path = route(f, b); else p.path = []; return;
   }
   const can = active(G, p) < p.n, seen = q => !(G.over[ix(Math.floor(q.x), Math.floor(q.y))] === 's'); let best = f.s, bv = -1e9, bomb = false;
-  for (const i of f.q){ if (dm[i] < 90) continue; const x = i % W, y = i / W | 0, k = G.items[i]; let v = -f.dist[i] * .9, bm = 0; if (k) v += k === 'x' ? -30 : 'nmu'.includes(k) ? 13 : 9;
+  for (const i of f.q){ if (dm[i] < 90) continue; const x = i % W, y = i / W | 0, k = G.items[i]; let v = -f.dist[i] * .9, bm = 0; if (k) v += k === 'x' ? -30 : k === 't' ? 1 : 'nmu'.includes(k) ? 13 : 9;
     for (const q of G.pl) if (q.st === 1 && q !== p && !q.sink && Math.floor(q.x) === x && Math.floor(q.y) === y) v += q.team === p.team ? 24 : 20;
     if (can){ const bx = new Set(); const cs = rays(G, { x, y, r: p.r }, bx); bm = Math.min(3, bx.size) * 3.4; for (const q of foes) if (!q.st && seen(q) && cs.some(z => z[0] === Math.floor(q.x) && z[1] === Math.floor(q.y))) bm += [3, 7, 10][L]; if (p.nob === i) bm = 0; v += bm; }
-    if (foes.length){ let m = 99; for (const q of foes) m = Math.min(m, Math.abs(q.x - x - .5) + Math.abs(q.y - y - .5)); v -= m * [.25, .45, .6][L]; } if (G.t > G.time - 75) v += Math.min(ringOf(i), 5) * 2.5; v += Math.random() * .6; if (v > bv){ bv = v; best = i; bomb = bm > 0; } }
+    if (foes.length){ let m = 99; for (const q of foes) m = Math.min(m, Math.abs(q.x - x - .5) + Math.abs(q.y - y - .5)); v -= m * [.4, .9, 1.1][L]; } if (G.t > G.time - LAST - 12) v += Math.min(ringOf(i), 5) * 2.5; v += Math.random() * .6; if (v > bv){ bv = v; best = i; bomb = bm > 0; } }
   p.path = route(f, best);
   if (best === f.s && bomb){ if (escape(G, p)){ const hot = foes.some(q => !q.st && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 4.5); if (L && hot && p.cd <= 0 && G.skill && c === 'hippo' && escape(G, p, true)) act(G, p, { a: 's' }); else act(G, p, { a: 'b' }); p.think = .06; p.nob = -1; } else p.nob = f.s; }
   if (L && p.cd <= 0 && G.skill && c === 'bana' && foes.some(q => !q.st && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 5)) act(G, p, { a: 's' });
@@ -375,7 +382,7 @@ function think(G, p){
 }
 /* 화면으로 보낼 한 순간. 위치는 100배 정수로 */
 const R = v => Math.round(v * 100);
-function snap(G){ return { t: 's', q: ++G.seq, tm: Math.round(G.t * 1e4) / 100, g: G.grid.join(''), r: G.ring, p: G.pl.map(p => [p.id, R(p.x), R(p.y), p.d, p.mv, p.st, p.n, p.r, p.sp, (p.glove ? 1 : 0) | (p.shield ? 2 : 0) | (p.inv > 0 ? 4 : 0) | (p.dash > 0 ? 8 : 0) | (p.shell > 0 ? 16 : 0) | (p.soap > 0 ? 32 : 0) | (p.stun > 0 ? 64 : 0) | p.ride << 7, p.needle, R(p.cd), p.st === 1 ? Math.round(p.trap / p.tt * 100) : 0, p.cn, p.pops, p.saves, p.bot || p.v == null ? p.d * 2 : p.v]), b: G.bl.map(b => [b.id, R(b.x), R(b.y), R(b.t), b.o, b.big ? 1 : 0, b.fly ? R(Math.sin(Math.min(1, b.fly.t / b.fly.d) * Math.PI) * 1.4) + 1 : 0, b.free ? 1 : 0]), e: G.peels.map(e => [e.i, e.team]), i: Object.entries(G.items).map(([i, k]) => [+i, k]) }; }
+function snap(G){ return { t: 's', q: ++G.seq, tm: Math.round(G.t * 1e4) / 100, g: G.grid.join(''), r: G.ring, p: G.pl.map(p => [p.id, R(p.x), R(p.y), p.d, p.mv, p.st, p.n, p.r, p.sp, (p.glove ? 1 : 0) | (p.shield ? 2 : 0) | (p.inv > 0 ? 4 : 0) | (p.dash > 0 ? 8 : 0) | (p.shell > 0 ? 16 : 0) | (p.soap > 0 ? 32 : 0) | (p.stun > 0 ? 64 : 0) | p.ride << 7, p.needle, R(p.cd), p.st === 1 ? Math.round(p.trap / p.tt * 100) : 0, p.cn, p.pops, p.saves, p.bot || p.v == null ? p.d * 2 : p.v]), b: G.bl.map(b => [b.id, R(b.x), R(b.y), R(b.t), b.o, b.big ? 1 : 0, b.fly ? R(!b.o ? (1 - Math.min(1, b.fly.t / b.fly.d)) * 6 : Math.sin(Math.min(1, b.fly.t / b.fly.d) * Math.PI) * 1.4) + 1 : 0, b.free ? 1 : 0]), e: G.peels.map(e => [e.i, e.team]), i: Object.entries(G.items).map(([i, k]) => [+i, k]) }; }
 const info = G => ({ map: G.map, time: G.time, skill: G.skill, pl: G.pl.map(p => ({ id: p.id, pid: p.pid, name: p.name, ch: p.ch, team: p.team, col: p.col, bot: p.bot0 })) });
 /* ============================================================
    그림: 모두 코드로 직접 그림
@@ -505,7 +512,7 @@ const TH = {}; function thumb(k){ if (TH[k]) return TH[k]; const m = MAPS[k], s 
   return TH[k] = v.toDataURL('image/webp', .85); }
 /* 경기 시작 전 카운트다운 동안 모든 동작 그림을 조금씩 미리 만들어 둠 */
 function warm(inf){ const L = []; for (const p of inf.pl.slice().sort((a, b) => (b.id === C.me) - (a.id === C.me))) for (let j = 0; j < 42; j++) L.push([p.ch, p.col, j]); const go = () => { if (VW.inf !== inf || document.body.classList.contains('lobby')) return; const t = now(); while (L.length && now() - t < 6) cell(...L.shift()); if (L.length) setTimeout(go, 10); }; setTimeout(go, 120); }
-function watch(inf){ setTimeout(backdrop, 0); if (!C.demo) warm(inf); VW.rows = []; VW.wk = {}; VW.wet = {}; VW.win = null; VW.inf = inf; VW.snaps = []; VW.off = null; VW.fx = []; VW.emo = {}; VW.floor = null; VW.seq = 0; VW.pl = {}; inf.pl.forEach(p => VW.pl[p.id] = p); size(); }
+function watch(inf){ VW.hl = 0; setTimeout(backdrop, 0); if (!C.demo) warm(inf); VW.rows = []; VW.wk = {}; VW.wet = {}; VW.win = null; VW.inf = inf; VW.snaps = []; VW.off = null; VW.fx = []; VW.emo = {}; VW.floor = null; VW.seq = 0; VW.pl = {}; inf.pl.forEach(p => VW.pl[p.id] = p); size(); }
 function pushSnap(s){ if (!VW.inf || s.q <= VW.seq) return; VW.seq = s.q; const o = now() - s.tm * 10; VW.off = VW.off == null ? o : Math.min(o, VW.off + .4); VW.snaps.push(s); if (VW.snaps.length > 14) VW.snaps.shift(); }
 const last = () => VW.snaps[VW.snaps.length - 1];
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -519,7 +526,7 @@ function frame(){
   for (let i = 0; i < 195; i++){ const o = m.over[i], x = i % W, y = i / W | 0; if (FLOW[o] != null && S.g[i] !== '~'){ c.save(); c.beginPath(); c.rect(x * T, y * T, T + .5, T + .5); c.clip(); c.translate((x + .5) * T, (y + .5) * T); c.rotate(FLOW[o] * Math.PI / 2); c.scale(u, u); const s = (tm * 38) % 24; for (let k = -48; k < 48; k += 24) ln(c, [k + s - 4, -9, k + s + 5, 0, k + s - 4, 9], 'rgba(255,255,255,.42)', 3.4); c.restore(); }
     if (o === 'o' && S.g[i] !== '~') at(x + .5, y + .5, () => { const a = m.pt.findIndex(p => ix(p[0], p[1]) === i || ix(p[2], p[3]) === i) ? '#ffb13d' : '#4de0d0'; el(c, 0, 2, 21, 19, '#1b2147', 0, a, 4); for (const k of [0, 1, 2]){ c.beginPath(); c.arc(0, 2, 5 + k * 5, tm * (3 - k * .6) + k * 2, tm * (3 - k * .6) + k * 2 + 2.6); c.lineWidth = 3; c.strokeStyle = a; c.stroke(); } });
     if (S.g[i] === '~'){ c.fillStyle = '#1787bd'; c.fillRect(x * T, y * T, T + .5, T + .5); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2 * u; c.beginPath(); c.arc((x + .5) * T, (y + .62 + Math.sin(tm * 2 + x + y) * .06) * T, T * .26, 3.6, 5.8); c.stroke(); } }
-  const G0 = VW.inf.time - 60, ft = S.tm / 100; if (S.r < 7){ const l = G0 + S.r * 9 - ft; if (l < 4 && Math.sin(tm * 12) > -.2){ c.fillStyle = 'rgba(23,135,189,.45)'; for (let i = 0; i < 195; i++) if (ringOf(i) === S.r && S.g[i] !== '#') c.fillRect(i % W * T, (i / W | 0) * T, T, T); } }
+  const ft = S.tm / 100; if (S.r < RINGS){ const l = floodAt(VW.inf, S.r) - ft; if (l < 4 && Math.sin(tm * 12) > -.2){ c.fillStyle = 'rgba(23,135,189,.45)'; for (let i = 0; i < 195; i++) if (ringOf(i) === S.r && S.g[i] !== '#') c.fillRect(i % W * T, (i / W | 0) * T, T, T); } }
   for (const i in VW.wet){ const e = (n - VW.wet[i]) / 1000; if (e > 2.4){ delete VW.wet[i]; continue; } if (S.g[i] === '~' || e < .1) continue; c.globalAlpha = Math.min(1, (2.4 - e) / 1.4, (e - .1) / .25); c.drawImage(wetImg(), (i % W - .06) * T, ((i / W | 0) - .02) * T, T * 1.12, T * 1.08); } c.globalAlpha = 1;
   for (const [i] of S.e || []) at(i % W + .5, (i / W | 0) + .5, () => { el(c, 0, 13, 17, 5, 'rgba(18,58,61,.25)', 0, 0); icon(c, 'peel', 44); });
   /* 아이템 */
@@ -546,6 +553,13 @@ function frame(){
   /* 이름표와 한마디는 맨 위에 */
   for (const o of men){ const i = VW.pl[o.p[0]], hid = steam(ix(clamp(Math.floor(o.x), 0, 14), clamp(Math.floor(o.y), 0, 12))) && o.p[0] !== me && inplay; if (!i || hid) continue; const fs = Math.max(11, T * .27); c.font = '700 ' + fs + 'px "IBM Plex Sans KR",sans-serif'; c.textAlign = 'center'; const ty = clamp(o.y * T - T * ((i.ch === 1 || i.ch === 5 ? 1.72 : 1.5) + (o.p[9] >> 7 ? .3 : 0)), -T * .72, 1e4); const hw = c.measureText(i.name).width / 2 + fs * .25, nx = clamp(o.x * T, hw, W * T - hw); c.lineWidth = fs * .3; c.strokeStyle = o.p[0] === me ? INK : 'rgba(255,255,255,.92)'; c.lineJoin = 'round'; c.strokeText(i.name, nx, ty); c.fillStyle = o.p[0] === me ? '#ffd23f' : shade(i.col); c.fillText(i.name, nx, ty);
     const e = VW.emo[o.p[0]]; if (e && n - e.t < 1800){ const w = c.measureText(EMO[e.i]).width + fs * 1.2, bx = clamp(o.x * T - w / 2, 2, W * T - w - 2), by = Math.max(-T * .7, ty - fs * 2.7); rr(c, bx, by, w, fs * 1.7, 8, '#fff', INK, 2); c.fillStyle = INK; c.fillText(EMO[e.i], bx + w / 2, by + fs * 1.2); } }
+  /* 나를 가리키는 화살표, 구해야 할 우리 편 표시 */
+  if (inplay || (mine && mine[5] === 1)) for (const o of men){ const i = VW.pl[o.p[0]], isMe = o.p[0] === me; if (!i || (!isMe && (o.p[5] !== 1 || i.team !== C.my0.team))) continue;
+    const big = isMe && (S.tm < 60 || n < (VW.hl || 0)), fs = Math.max(11, T * .27), z = (isMe ? Math.max(15, T * .40) : Math.max(12, T * .30)) * (big ? 1.5 + Math.sin(tm * 9) * .18 : 1), hop = Math.abs(Math.sin(tm * (big ? 7 : 4.2))) * z * .4, e = VW.emo[o.p[0]], top = o.y * T - T * ((i.ch === 1 || i.ch === 5 ? 1.72 : 1.5) + (o.p[9] >> 7 ? .3 : 0)) - fs * 1.15 - (e && n - e.t < 1800 ? fs * 2 : 0), up = top - z * 1.5 < -T * TOP + 2;
+    const X = clamp(o.x * T, z * .7, W * T - z * .7), Y = up ? o.y * T + T * .5 + hop : top - hop, s = up ? -1 : 1, col = isMe ? '#ffd23f' : '#5df08a'; c.save(); c.translate(X, Y); c.scale(z, z * s); c.beginPath(); c.moveTo(0, 0); c.lineTo(-.62, -.62); c.lineTo(-.26, -.62); c.lineTo(-.26, -1.12); c.lineTo(.26, -1.12); c.lineTo(.26, -.62); c.lineTo(.62, -.62); c.closePath(); c.lineJoin = 'round'; c.lineWidth = .34; c.strokeStyle = '#1d2230'; c.stroke(); c.fillStyle = col; c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(-.17, -1.06, .13, .5); c.restore();
+    const tx = isMe ? (big ? '나' : '') : '구출!'; if (tx){ const f = isMe ? T * .5 : fs * 1.05; c.font = '400 ' + f + 'px "Do Hyeon",sans-serif'; c.textAlign = 'center'; const y = up ? Y + z * 1.2 + f : Y - z * 1.25; if (y - f > -T * TOP){ c.lineWidth = f * .28; c.strokeStyle = '#1d2230'; c.strokeText(tx, X, y); c.fillStyle = col; c.fillText(tx, X, y); } } }
+  /* 시작 전: 내 자리만 밝게 */
+  if (inplay && S.tm < 40){ const o = men.find(o => o.p[0] === me), a = S.tm < 0 ? 1 : 1 - S.tm / 40, R = T * (1.75 + Math.sin(tm * 5) * .12), x = o.x * T, y = o.y * T - T * .35, g = c.createRadialGradient(x, y, R * .8, x, y, R * 1.5); g.addColorStop(0, 'rgba(10,18,32,0)'); g.addColorStop(1, 'rgba(10,18,32,' + .56 * a + ')'); c.fillStyle = g; c.fillRect(0, -T * TOP, W * T, (V + TOP) * T); c.globalAlpha = a; c.beginPath(); c.arc(x, y, R, 0, 7); c.lineWidth = T * .07; c.strokeStyle = '#ffd23f'; c.stroke(); c.globalAlpha = 1; }
   /* 튀는 효과 */
   VW.fx = VW.fx.filter(f => n - f.t < 760); for (const f of VW.fx) if (f.k === 'drop'){ const e = (n - f.t) / 1000; for (const p of f.p){ const a = e / p[4]; if (a > 1) continue; if (p[5]){ const s = p[2] * (1 + a * 1.6); c.globalAlpha = (1 - a) * .55; c.drawImage(mistImg(), (f.x + p[0] * a - s / 2) * T, (f.y + p[1] * a - .15 * a - s / 2) * T, s * T, s * T); continue; }
       const X = f.x + p[0] * e, h = p[3] * e - 4.6 * e * e, Y = f.y + p[1] * e, gone = h < 0; if (gone) continue; c.globalAlpha = f.col ? 1 - a : Math.min(1, (1 - a) * 3); const s = p[2] * T; if (f.col){ el(c, X * T, (Y - h) * T, s, s, f.col, 0, 0); continue; } const vx = p[0], vy = p[1] - p[3] + 9.2 * e, v = Math.hypot(vx, vy), st = 1 + Math.min(.9, v * .22); c.save(); c.translate(X * T, (Y - h) * T); c.rotate(Math.atan2(vy, vx)); c.drawImage(dropImg(), -s * st, -s / Math.sqrt(st), s * 2 * st, s * 2 / Math.sqrt(st)); c.restore(); } c.globalAlpha = 1; }
@@ -555,7 +569,7 @@ const shade = c => ({ '#f2b41c': '#8a5f00', '#ef7bab': '#b32f6c', '#19a7a0': '#0
 const VR = p => p[9] >> 7 ? RIDE[p[9] >> 7] : p[8];   /* 화면으로 온 정보에서 실제 속도 단계 */
 function drawMan(c, o, S, tm, at, me, steam, inplay){
   const p = o.p, i = VW.pl[p[0]]; if (!i) return; const fl = p[9]; at(o.x, o.y, () => {
-    c.translate(0, 17); el(c, 0, 0, 21, 8, 'rgba(20,28,44,.34)', 0, 0); c.globalAlpha *= .8; el(c, 0, 0, 18, 6.6, i.col, 0, 0); c.globalAlpha /= .8; if (p[0] === me){ el(c, 0, 0, 22, 8.6, null, 0, '#fff', 3); }
+    c.translate(0, 17); el(c, 0, 0, 21, 8, 'rgba(20,28,44,.34)', 0, 0); c.globalAlpha *= .8; el(c, 0, 0, 18, 6.6, i.col, 0, 0); c.globalAlpha /= .8; if (p[0] === me){ const k = (tm * .9) % 1; el(c, 0, 0, 22, 8.6, null, 0, '#fff', 3); c.globalAlpha *= 1 - k; el(c, 0, 0, 22 + k * 15, 8.6 + k * 6, null, 0, '#ffd23f', 3); c.globalAlpha /= 1 - k || 1; }
     if (p[5] === 1){ const k = p[12] / 100, w = Math.sin(tm * 5) * 1.5, hot = k < .35 && Math.sin(tm * 18) > 0; c.translate(0, -10 + Math.sin(tm * 3) * 3); c.save(); c.translate(0, 0); c.translate(0, -3); c.scale(.62, .62); drawChar(c, i.ch, 2, tm * 14, 1, i.col, 1); c.restore(); c.drawImage(bubImg(), -29 - w, -51 + w, 58 + w * 2, 58 - w * 2); if (hot) el(c, 0, -22, 28, 28, 'rgba(255,90,70,.28)', 0, 0); c.beginPath(); c.arc(0, -22, 31.5, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.lineWidth = 2.6; c.strokeStyle = i.col; c.stroke(); return; }
     if (fl & 4 && Math.sin(tm * 30) > .3) c.globalAlpha *= .45; if (fl & 8){ for (const k of [1, 2, 3]){ c.save(); c.globalAlpha = .3 / k; c.translate(-D[o.d][0] * 13 * k, -D[o.d][1] * 13 * k); drawChar(c, i.ch, o.v, 3, 1, i.col, 0, p[9] >> 7); c.restore(); } }
     c.save(); c.scale(1.02, 1.02); if (fl & 16){ drawChar(c, i.ch, 2, 0, 0, i.col, 0); el(c, 0, -34, 41, 41, 'rgba(178,140,240,.5)', 0, '#6a48b4', 3); el(c, -13, -45, 7, 4, 'rgba(255,255,255,.9)', -.7, 0); c.fillStyle = '#fff'; c.font = '700 15px sans-serif'; for (let k = 0; k < 3; k++) c.fillText('z', 14 + k * 8, -44 - k * 10 + Math.sin(tm * 4 + k) * 2); } else if (fl & 64){ c.save(); c.translate(0, -8); c.rotate((o.d === 2 ? -1 : 1) * (1.15 + Math.sin(tm * 16) * .12)); c.translate(0, 18); drawChar(c, i.ch, 2, 0, 0, i.col, 0); c.restore(); for (let k = 0; k < 3; k++){ const a = tm * 6 + k * 2.1; ln(c, [Math.cos(a) * 24 - 3, -46 + Math.sin(a) * 6, Math.cos(a) * 24 + 3, -46 + Math.sin(a) * 6], '#ffd23f', 5); } } else drawChar(c, i.ch, o.v, VW.win === i.team ? tm * 14 : o.ph, o.mv, i.col, VW.win === i.team ? 2 : 0, p[9] >> 7); c.restore();
@@ -569,10 +583,13 @@ const splash = (x, y, n, col) => puff(x, y, n, /8fe0ff|5cd0f7/.test(col) ? null 
 const spray = (x, y, n, d, v) => { puff(x, y, n, null, () => { const a = d == null ? Math.random() * 7 : d * Math.PI / 2 + rnd(-.75, .75), r = rnd(.7, 2.9) * v; return [Math.cos(a) * r, Math.sin(a) * r * .8, rnd(.025, .075) * (Math.random() < .2 ? 1.5 : 1), rnd(.9, 2.7), rnd(.35, .68), 0]; }); if (n > 5) puff(x, y, 2, null, () => [rnd(-.5, .5), rnd(-.5, .3), rnd(.7, 1.1), 0, rnd(.4, .65), 1]); };
 function onEv(l){
   if (!VW.inf) return; const q = !C.demo, nm = i => VW.pl[i] ? VW.pl[i].name : ''; for (const e of l){
-    if (e.k === 'boom'){ const J = jets(e.c); VW.fx.push({ k: 'boom', t: now(), j: J }); const few = Math.max(.25, Math.min(1, 26 / J.length)); for (const z of J){ VW.wet[ix(z.x, z.y)] = now() + z.n * 16; if (z.d < 0) spray(z.x + .5, z.y + .5, 20 * few + 4, null, 1.6); else if (!(z.b >> z.d & 1)) spray(z.x + .5 + D[z.d][0] * .3, z.y + .5 + D[z.d][1] * .3, 13 * few + 3, z.d, 1.3); else { const a = z.d % 2, sd = Math.random() < .5 ? .3 : -.3; spray(z.x + .5 + (a ? sd : 0), z.y + .5 + (a ? 0 : sd), 6 * few + 1, z.d, 1); }; } for (const i of e.x) splash(i % W + .5, (i / W | 0) + .5, 7, '#b5502f'); if (q) SND.fx('boom', Math.min(1, .6 + e.n * .12)); }
-    if (e.k === 'over') VW.win = e.w; if (e.k === 'warp') for (const i of [e.a, e.b]) splash(i % W + .5, (i / W | 0) + .5, 12, '#7ff0e4'); if (e.k === 'pop') splash(e.x, e.y, 22, '#5cd0f7'); if (e.k === 'free'){ const p = last() && last().p.find(z => z[0] === e.id); if (p) splash(p[1] / 100, p[2] / 100, 12, '#8fe0ff'); } if (e.k === 'em') VW.emo[e.id] = { i: e.i, t: now() };
-    if (!q) continue; if (['put', 'kick', 'push', 'land', 'shield', 'trap', 'free', 'pop', 'skill', 'flood', 'go', 'warp', 'slip'].includes(e.k)) SND.fx(e.k, e.k === 'put' && e.id !== C.me ? .4 : 1); if (e.k === 'item') SND.fx(e.i === 'x' ? 'bad' : 'item', e.id === C.me ? 1 : .3); if (e.k === 'em') SND.fx('em', .7);
-    if (e.k === 'dis'){ feed(`${nm(e.id)} 거북이에서 떨어짐`); SND.fx('shield'); } if (e.k === 'item' && 'tu'.includes(e.i)) SND.fx('ride', e.id === C.me ? 1 : .4); if (e.k === 'slip') feed(`${nm(e.id)} 미끄덩!`); if (e.k === 'item' && e.id === C.me) feed(IT[e.i].n); if (e.k === 'pop') feed(e.by && e.by !== e.id ? `${nm(e.by)} → ${nm(e.id)} 터뜨림` : `${nm(e.id)} 탈락`); if (e.k === 'free' && e.by) feed(`${nm(e.by)}, ${nm(e.id)} 구출!`); if (e.k === 'flood' && e.r === 0) mid('물이 차올라요! 가운데로!', 2200, true); if (e.k === 'go') mid('시작!', 800); if (e.k === 'pop' && e.id === C.me) mid('탈락! 관전 중', 1800, true); }
+    if (e.k === 'boom'){ const J = jets(e.c); VW.fx.push({ k: 'boom', t: now(), j: J }); const few = Math.max(.25, Math.min(1, 26 / J.length)); for (const z of J){ VW.wet[ix(z.x, z.y)] = now() + z.n * 16; if (z.d < 0) spray(z.x + .5, z.y + .5, 20 * few + 4, null, 1.6); else if (!(z.b >> z.d & 1)) spray(z.x + .5 + D[z.d][0] * .3, z.y + .5 + D[z.d][1] * .3, 13 * few + 3, z.d, 1.3); else { const a = z.d % 2, sd = Math.random() < .5 ? .3 : -.3; spray(z.x + .5 + (a ? sd : 0), z.y + .5 + (a ? 0 : sd), 6 * few + 1, z.d, 1); }; } for (const i of e.x) splash(i % W + .5, (i / W | 0) + .5, 7, '#b5502f'); if (q){ const o = e.c.find(z => !z[1]) || e.c[0]; SND.fx('boom', Math.min(1.15, .7 + e.n * .12), o[0] % W + .5); } }
+    if (e.k === 'drop') splash(e.i % W + .5, (e.i / W | 0) + .5, 8, '#ffd23f'); if (e.k === 'over') VW.win = e.w; if (e.k === 'warp') for (const i of [e.a, e.b]) splash(i % W + .5, (i / W | 0) + .5, 12, '#7ff0e4'); if (e.k === 'pop') splash(e.x, e.y, 22, '#5cd0f7'); if (e.k === 'free'){ const p = last() && last().p.find(z => z[0] === e.id); if (p) splash(p[1] / 100, p[2] / 100, 12, '#8fe0ff'); } if (e.k === 'em') VW.emo[e.id] = { i: e.i, t: now() };
+    if (!q) continue; const who = last() && last().p.find(z => z[0] === e.id), ex = e.x != null ? e.x : who ? who[1] / 100 : null, mine = e.id === C.me;
+    if (['put', 'kick', 'push', 'land', 'shield', 'trap', 'pop', 'skill', 'flood', 'go', 'warp', 'slip', 'rain'].includes(e.k)) SND.fx(e.k, e.k === 'put' && !mine ? .4 : e.k === 'land' ? .7 : 1, e.k === 'flood' || e.k === 'go' ? null : ex);
+    if (e.k === 'free') SND.fx(e.pin ? 'prick' : 'pop', e.pin ? 1 : .55, ex), SND.fx('saved', mine ? 1 : .5); if (mine && ['warp', 'free', 'slip'].includes(e.k)) VW.hl = now() + 1100;
+    if (e.k === 'item') SND.fx(e.i === 'x' ? 'bad' : e.i === 't' ? 'turtle' : e.i === 'u' ? 'pirate' : 'item', mine ? 1 : .3); if (e.k === 'em') SND.fx('em', .7);
+    if (e.k === 'dis'){ feed(`${nm(e.id)} 거북이에서 떨어짐`); SND.fx('shell', 1, ex); } if (e.k === 'slip') feed(`${nm(e.id)} 미끄덩!`); if (e.k === 'item' && e.id === C.me) feed(IT[e.i].n); if (e.k === 'pop') feed(e.by && e.by !== e.id ? `${nm(e.by)} → ${nm(e.id)} 터뜨림` : `${nm(e.id)} 탈락`); if (e.k === 'free' && e.by) feed(`${nm(e.by)}, ${nm(e.id)} 구출!`); if (e.k === 'flood' && e.r === 0) mid('물이 차올라요! 하늘도 조심!', 2400, true); if (e.k === 'go') mid('시작!', 800); if (e.k === 'pop' && e.id === C.me) mid('탈락! 관전 중', 1800, true); }
 }
 function feed(t){ const f = $('feed'), li = document.createElement('li'); li.textContent = t; f.append(li); while (f.children.length > 6) f.firstChild.remove(); setTimeout(() => li.remove(), 5000); }
 let midT; function mid(t, ms, sm){ const m = $('mid'); m.textContent = t; m.className = sm ? 'sm' : ''; clearTimeout(midT); if (ms) midT = setTimeout(() => m.textContent = '', ms); }
@@ -580,12 +597,47 @@ let midT; function mid(t, ms, sm){ const m = $('mid'); m.textContent = t; m.clas
 /* ============================================================
    소리: 음악은 같은 폴더의 mp3, 효과음은 즉석 합성
    ============================================================ */
+/* ── 효과음 재료: 실제 소리의 구조를 흉내 내 파형을 직접 계산함 (r 표본 수/초) ── */
+const WAVE = (() => {
+  const TAU = Math.PI * 2, buf = (r, s) => new Float32Array(Math.ceil(r * s)), nr = () => Math.random() * 2 - 1;
+  /* 2차 필터: t 0 저역 1 고역 2 대역 */
+  function flt(a, r, t, f, q = .7){ const w = TAU * Math.min(f, r * .45) / r, c = Math.cos(w), al = Math.sin(w) / 2 / q, a0 = 1 + al, b = t === 0 ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : t === 1 ? [(1 + c) / 2, -1 - c, (1 + c) / 2] : [al, 0, -al], o = new Float32Array(a.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < a.length; i++){ const x = a[i], y = (b[0] * x + b[1] * x1 + b[2] * x2 + 2 * c * y1 - (1 - al) * y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = y; o[i] = y; } return o; }
+  const add = (o, a, v = 1, r = 0, at = 0) => { const s = Math.round(r * at); for (let i = 0; i < a.length && i + s < o.length; i++) o[i + s] += a[i] * v; return o; };
+  const noise = (r, s, atk, dec) => { const a = buf(r, s); for (let i = 0; i < a.length; i++){ const t = i / r; a[i] = nr() * Math.min(1, t / atk) * Math.exp(-Math.max(0, t - atk) / dec); } return a; };
+  const sine = (r, s, f0, f1, dec, bend = .5) => { const a = buf(r, s); let p = 0; for (let i = 0; i < a.length; i++){ const t = i / r; p += TAU * (f0 + (f1 - f0) * Math.pow(Math.min(1, t / s), bend)) / r; a[i] = Math.sin(p) * Math.min(1, t / .002) * Math.exp(-t / dec); } return a; };
+  /* 물방울 하나: 물속 공기 방울이 울리며 음이 살짝 올라감 */
+  const drop = (o, r, at, f, dec, v, up = .35) => { const s = Math.round(at * r), n = Math.min(o.length - s, Math.round(dec * 6 * r)); let p = 0; for (let i = 0; i < n; i++){ const t = i / r; p += TAU * f * (1 + up * t / dec / 3) / r; o[s + i] += Math.sin(p) * Math.min(1, t / .0012) * Math.exp(-t / dec) * v; } };
+  const rain = (o, r, n, t0, spread, lo, hi, v) => { for (let i = 0; i < n; i++){ const at = t0 - Math.log(1 - Math.random() * .97) * spread, f = lo * Math.pow(hi / lo, Math.random()); if (at < o.length / r - .02) drop(o, r, at, f, .004 + 6 / f, v * (.35 + Math.random() * .65) * Math.pow(lo / f, .25)); } return o; };
+  const fin = (o, r, peak = .92, drive = 1.4) => { let m = 1e-6; for (const v of o) m = Math.max(m, Math.abs(v)); for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] / m * drive) / Math.tanh(drive) * peak; const f = Math.round(r * .012); for (let i = 0; i < f; i++) o[o.length - 1 - i] *= i / f; return o; };
+  /* 고무가 찢어지는 "빵": 아주 짧고 날카로운 파열 + 뒤따르는 고무 채찍 소리 */
+  const snap = (r, s = .3) => { const o = buf(r, s); add(o, flt(noise(r, .03, .0003, .0028), r, 1, 900), 1.5); add(o, flt(noise(r, .09, .0004, .013), r, 2, 1500 + Math.random() * 500, .8), 1.9); add(o, flt(noise(r, .05, .0004, .006), r, 2, 3600, 1), .8, r, .011 + Math.random() * .004); add(o, sine(r, .1, 330, 120, .018), .75); add(o, flt(noise(r, s, .002, .045), r, 2, 1000, .6), .2); return o; };
+  return {
+    /* 물방울(사람이 갇힌)이 터짐: 풍선 터지는 소리 그대로 */
+    pop(r){ const o = buf(r, .42); add(o, snap(r, .3), 1); rain(o, r, 9, .05, .09, 900, 3200, .10); return fin(o, r, .95, 1.9); },
+    /* 놓은 물풍선이 터짐: 둔한 파열 → 물이 쏟아지고 → 방울이 흩어짐 */
+    boom(r){ const o = buf(r, .95); add(o, flt(snap(r, .2), r, 0, 3800), .8); add(o, sine(r, .22, 190, 58, .055), .85); let w = flt(noise(r, .6, .012, .10), r, 2, 950, .5); add(o, w, 1.7, r, .006); add(o, flt(noise(r, .7, .035, .15), r, 2, 2700, .6), .75, r, .015); add(o, flt(noise(r, .5, .02, .12), r, 0, 420), .8, r, .01); rain(o, r, 60, .03, .17, 480, 2800, .42); return fin(o, r, .95, 1.6); },
+    /* 물풍선을 바닥에 놓음: 말랑한 고무 "뽕" + 안에서 출렁 */
+    put(r){ const o = buf(r, .34); add(o, sine(r, .14, 165, 285, .035, .8), 1); add(o, flt(noise(r, .05, .002, .010), r, 2, 700, 1.2), .5); rain(o, r, 7, .045, .06, 330, 820, .30); return fin(o, r, .8, 1.1); },
+    /* 물방울에 갇힘: 꿀렁꿀렁 잠기는 소리 */
+    trap(r){ const o = buf(r, .8); add(o, flt(noise(r, .4, .05, .11), r, 2, 620, .7), .6); for (let i = 0; i < 9; i++) drop(o, r, .02 + i * .062 + Math.random() * .015, 230 + i * 62 + Math.random() * 40, .030, .85 - i * .055, 1.1); rain(o, r, 12, .1, .16, 600, 1500, .14); return fin(o, r, .85, 1.2); },
+    /* 바늘로 콕: 가벼운 뽁 */
+    prick(r){ const o = buf(r, .3); add(o, sine(r, .02, 4200, 3800, .004), .5); add(o, flt(snap(r, .16), r, 1, 700), .8, r, .035); rain(o, r, 6, .06, .05, 1100, 3000, .14); return fin(o, r, .8, 1.3); },
+    /* 고무공 차는 "퉁" */
+    kick(r){ const o = buf(r, .3); add(o, sine(r, .24, 210, 92, .055), 1); add(o, flt(noise(r, .04, .0006, .008), r, 2, 1300, .8), .9); rain(o, r, 5, .03, .06, 300, 700, .22); return fin(o, r, .9, 1.4); },
+    /* 떨어진 물풍선이 바닥에 철퍽 */
+    land(r){ const o = buf(r, .3); add(o, sine(r, .16, 190, 105, .032), 1); add(o, flt(noise(r, .12, .003, .03), r, 2, 800, .7), .6); rain(o, r, 6, .02, .05, 350, 900, .2); return fin(o, r, .75, 1.2); },
+    /* 거북 등딱지가 대신 맞음: 속 빈 "똑" */
+    shell(r){ const o = buf(r, .4); for (const [f, d, v] of [[430, .045, 1], [1010, .022, .5], [1720, .012, .3]]) add(o, sine(r, .3, f, f * .97, d), v); add(o, flt(noise(r, .03, .0004, .004), r, 1, 1500), .6); add(o, flt(noise(r, .3, .01, .07), r, 2, 1300, .6), .5, r, .02); return fin(o, r, .9, 1.4); },
+    /* 물이 밀려옴 */
+    flood(r){ const o = buf(r, 1.7), a = flt(noise(r, 1.7, .55, .42), r, 0, 520), b = flt(noise(r, 1.7, .7, .3), r, 2, 1500, .5); add(o, a, 1.3); add(o, b, .55); rain(o, r, 55, .35, .4, 300, 1400, .10); return fin(o, r, .8, 1.2); }
+  };
+})();
 const SND = (() => {
   const S = Object.assign({ bgm: !TOUCH, sfx: true }, keep.get('bath_audio') || {}); let x, out, mus, fxg, noise, timer, step = 0, next = 0, mood = '', syn, cur = null, turn = 0;
-  /* 상황별 곡. 여러 곡이면 라운드마다 번갈아 나옴. 파일이 없으면 합성 음악이 대신 나옴 */
-  const SONGS = { lobby: ['초반2'], play: ['중반1', '중반4'], fast: ['후반2'] }, VOL = .4, tr = {};
+  /* 상황별 곡. 대기실은 레이싱·병맛포트리스와 같은 곡, 경기 음악은 병맛포트리스 전투 음악 중에서 고름. TRIM = 앞뒤 빈 소리 길이와 음량 보정. 여러 곡이면 라운드마다 번갈아 나옴. 파일이 없으면 합성 음악이 대신 나옴 */
+  const SONGS = { lobby: ['Korean Night Market Fun'], play: ['중반1', '중반4'], fast: ['후반2'] }, TRIM = { '중반1': [0, .5, 1.1], '중반4': [.35, .9, 1.06], '후반2': [.15, 1.1, 1.02] }, VOL = .4, tr = {};
   const hz = n => 440 * 2 ** ((n - 69) / 12);
-  function init(){ if (x) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; x = new A(); out = x.createDynamicsCompressor(); out.connect(x.destination); mus = x.createGain(); mus.gain.value = S.bgm ? 1 : 0; mus.connect(out); syn = x.createGain(); syn.gain.value = .22; syn.connect(mus); fxg = x.createGain(); fxg.gain.value = S.sfx ? .6 : 0; fxg.connect(out); noise = x.createBuffer(1, x.sampleRate, x.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; timer = setInterval(song, 60); }
+  function init(){ if (x) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; x = new A(); out = x.createDynamicsCompressor(); out.connect(x.destination); mus = x.createGain(); mus.gain.value = S.bgm ? 1 : 0; mus.connect(out); syn = x.createGain(); syn.gain.value = .22; syn.connect(mus); fxg = x.createGain(); fxg.gain.value = S.sfx ? .6 : 0; fxg.connect(out); noise = x.createBuffer(1, x.sampleRate, x.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; timer = setInterval(song, 60); bank(); }
   function tone(f, t, d, v, ty = 'triangle', f2, to){ const o = x.createOscillator(), g = x.createGain(); o.type = ty; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); g.connect(to); o.start(t); o.stop(t + d); }
   function hiss(t, d, v, f, f2, to, ty = 'bandpass'){ const s = x.createBufferSource(), g = x.createGain(), q = x.createBiquadFilter(); s.buffer = noise; q.type = ty; q.frequency.setValueAtTime(f, t); if (f2) q.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(q); q.connect(g); g.connect(to); s.start(t, Math.random() * .4, d); }
   const FX = {
@@ -598,19 +650,27 @@ const SND = (() => {
     skill: (t, g) => { tone(330, t, .22, .35, 'sawtooth', 990, g); hiss(t, .25, .35, 700, 3800, g); }, flood: (t, g) => { hiss(t, 1.3, .8, 300, 900, g, 'lowpass'); [0, 1].forEach(i => tone(620, t + i * .22, .16, .25, 'square', 0, g)); }, em: (t, g) => tone(620, t, .07, .2, 'triangle', 820, g), cnt: (t, g) => tone(523, t, .16, .4, 'triangle', 0, g), go: (t, g) => tone(1046, t, .45, .4, 'triangle', 0, g),
     win: (t, g) => [67, 72, 76, 79, 76, 79, 84].forEach((n, i) => tone(hz(n), t + i * .11, .24, .35, 'triangle', 0, g)), lose: (t, g) => [67, 64, 60, 55].forEach((n, i) => tone(hz(n), t + i * .18, .3, .3, 'triangle', 0, g))
   };
+  Object.assign(FX, {
+    turtle: (t, g) => [55, 52, 48].forEach((n, i) => tone(hz(n), t + i * .15, .2, .45, 'triangle', 0, g)), pirate: (t, g) => { [60, 67, 72, 76, 79, 84].forEach((n, i) => tone(hz(n), t + i * .055, .16, .3, 'square', 0, g)); hiss(t + .2, .5, .4, 500, 4200, g); },
+    rain: (t, g) => tone(1500, t, .5, .16, 'sine', 420, g), tick: (t, g) => { tone(980, t, .05, .35, 'triangle', 0, g); tone(980, t + .09, .05, .25, 'triangle', 0, g); }, saved: (t, g) => [72, 76, 79, 84].forEach((n, i) => tone(hz(n), t + .05 + i * .06, .16, .3, 'triangle', 0, g))
+  });
+  /* 물·풍선 소리는 미리 3가지씩 만들어 두고 돌려 써서 똑같이 반복되지 않게 함 */
+  const BANK = {}, LV = { pop: 1.25, boom: 1, put: .6, trap: .75, prick: .8, kick: .8, land: .5, shell: .8, flood: .8 }, lastAt = {};
+  function bank(){ const L = []; for (let i = 0; i < 3; i++) for (const k in WAVE) if (i < 1 || 'pop boom put land'.includes(k)) L.push(k); const go = () => { const k = L.shift(); if (!k) return; const a = WAVE[k](x.sampleRate), b = x.createBuffer(1, a.length, x.sampleRate); b.getChannelData(0).set(a); (BANK[k] = BANK[k] || []).push(b); setTimeout(go, 15); }; go(); }
   const M = [[76, 0, 79, 76, 0, 74, 72, 0, 74, 0, 76, 74, 72, 0, 67, 0], [69, 0, 72, 69, 0, 72, 76, 0, 74, 72, 74, 0, 79, 0, 0, 0], [76, 0, 79, 76, 0, 81, 79, 0, 76, 0, 74, 72, 74, 0, 76, 0], [77, 76, 74, 0, 72, 74, 72, 0, 67, 0, 71, 0, 72, 0, 0, 0]], BS = [[48, 55], [45, 52], [48, 55], [41, 43]];
-  function song(){ if (!mood || x.state !== 'running' || !S.bgm || !cur || !cur.bad) return; if (next < x.currentTime) next = x.currentTime + .05; const bpm = mood === 'fast' ? 172 : mood === 'play' ? 142 : 104; while (next < x.currentTime + .2){ const b = (step >> 4) % 4, i = step % 16, n = M[b][i], t = next, dn = mood === 'lobby' ? -12 : 0; if (n) tone(hz(n + dn), t, .17, .34, mood === 'lobby' ? 'triangle' : 'square', 0, syn); if (i % 4 === 0) tone(hz(BS[b][i >= 8 ? 1 : 0]), t, .22, .8, 'triangle', 0, syn); if (i % 4 === 2) tone(hz(BS[b][i >= 8 ? 1 : 0] + 12), t, .1, .4, 'triangle', 0, syn); if (mood !== 'lobby'){ if (i % 8 === 0) tone(120, t, .12, .9, 'sine', 45, syn); if (i % 8 === 4) hiss(t, .09, .5, 1900, 0, syn); if (i % 2) hiss(t, .025, .16, 7000, 0, mus, 'highpass'); } step++; next += 60 / bpm / 4; } }
+  function song(){ if (!mood || x.state !== 'running' || !S.bgm || !cur || !cur.bad) return; if (next < x.currentTime) next = x.currentTime + .05; const bpm = mood === 'fast' ? 172 : mood === 'play' ? 142 : 104; while (next < x.currentTime + .2){ const b = (step >> 4) % 4, i = step % 16, n = M[b][i], t = next, dn = mood === 'lobby' ? -12 : 0; if (n) tone(hz(n + dn), t, .17, .34, mood === 'lobby' ? 'triangle' : 'square', 0, syn); if (i % 4 === 0) tone(hz(BS[b][i >= 8 ? 1 : 0]), t, .22, .8, 'triangle', 0, syn); if (i % 4 === 2) tone(hz(BS[b][i >= 8 ? 1 : 0] + 12), t, .1, .4, 'triangle', 0, syn); if (mood !== 'lobby'){ if (i % 8 === 0) tone(120, t, .12, .9, 'sine', 45, syn); if (i % 8 === 4) hiss(t, .09, .5, 1900, 0, syn); if (i % 2) hiss(t, .025, .16, 7000, 0, syn, 'highpass'); } step++; next += 60 / bpm / 4; } }
   function track(n){
-    if (tr[n]) return tr[n]; const t = tr[n] = { el: new Audio(), g: null, bad: false, i: 0, off: 0 }, src = ['music/' + n.normalize('NFC'), 'music/' + n.normalize('NFD'), n.normalize('NFC'), n.normalize('NFD')].map(f => encodeURI(f + '.mp3')), e = t.el; e.loop = true; e.preload = 'auto'; e.onerror = () => { if (++t.i < src.length) e.src = src[t.i]; else t.bad = true; sync(); }; e.src = src[0];
+    if (tr[n]) return tr[n]; const t = tr[n] = { el: new Audio(), g: null, bad: false, i: 0, off: 0 }, src = [...new Set([n.normalize('NFC'), n.normalize('NFD'), n.replace(/ /g, '_')])].flatMap(f => [f, 'music/' + f]).map(f => encodeURI(f + '.mp3')), e = t.el, [hd, tl, vol] = TRIM[n] || [0, 0, 1]; t.head = hd; t.vol = vol; e.loop = true; if (tl) setInterval(() => { if (!e.paused && e.duration > 20 && e.currentTime > e.duration - tl) e.currentTime = hd; }, 60); e.preload = 'auto'; e.onerror = () => { if (++t.i < src.length) e.src = src[t.i]; else t.bad = true; sync(); }; e.src = src[0];
     if (location.protocol !== 'file:'){ t.g = x.createGain(); t.g.gain.value = 0; x.createMediaElementSource(e).connect(t.g); t.g.connect(mus); } else e.volume = 0; return t;
   }
   const level = (t, v, s) => { if (t.g) t.g.gain.setTargetAtTime(v, x.currentTime, s); else t.el.volume = S.bgm ? v : 0; };
   function sync(){   /* 지금 상황에 맞는 곡만 남기고 나머지는 부드럽게 줄임 */
     if (!x || x.state !== 'running' || !mood) return; const L = SONGS[mood], n = L[turn % L.length], t = S.bgm ? track(n) : null; if (t && mood === 'play') track(SONGS.fast[0]);
     for (const k in tr) if (tr[k] !== t){ const o = tr[k]; level(o, 0, .25); clearTimeout(o.off); o.off = setTimeout(() => o.el.pause(), 1200); } if (!t) return;
-    if (cur !== t){ cur = t; t.fresh = true; } if (t.bad) return; clearTimeout(t.off); if (t.fresh){ t.fresh = false; try { t.el.currentTime = 0; } catch(e){} } level(t, VOL, .3); if (t.el.paused){ const p = t.el.play(); if (p) p.catch(() => {}); }
+    if (cur !== t){ cur = t; t.fresh = true; } if (t.bad) return; clearTimeout(t.off); if (t.fresh){ t.fresh = false; try { t.el.currentTime = t.head; } catch(e){} } level(t, VOL * t.vol, .3); if (t.el.paused){ const p = t.el.play(); if (p) p.catch(() => {}); }
   }
-  return { S, fx(n, v = 1){ if (!x || x.state !== 'running' || !S.sfx || !FX[n]) return; const g = x.createGain(); g.gain.value = v; g.connect(fxg); FX[n](x.currentTime + .01, g); }, music(m, k){ if (k != null) turn = k; if (m !== mood || k != null){ if (!(mood && m === 'fast')) step = 0; mood = m; sync(); } }, now: () => ({ mood, cur, x }), unlock(){ init(); if (x && x.state !== 'running') x.resume().then(sync, () => {}); else sync(); }, toggle(k){ S[k] = !S[k]; keep.set('bath_audio', S); this.unlock(); if (x){ mus.gain.value = S.bgm ? 1 : 0; sync(); fxg.gain.value = S.sfx ? .6 : 0; } } };
+  return { S, fx(n, v = 1, at){ if (!x || x.state !== 'running' || !S.sfx || !(FX[n] || BANK[n])) return; const t = x.currentTime; if (t - (lastAt[n] || 0) < .035) return; lastAt[n] = t; const g = x.createGain(); g.gain.value = v * (BANK[n] ? LV[n] : 1); if (at != null && x.createStereoPanner){ const p = x.createStereoPanner(); p.pan.value = clamp((at / W - .5) * 1.1, -.6, .6); g.connect(p); p.connect(fxg); } else g.connect(fxg);
+    if (BANK[n]){ const s = x.createBufferSource(); s.buffer = pick(BANK[n]); s.playbackRate.value = rnd(.94, 1.07); s.connect(g); s.start(); } else FX[n](t + .01, g); }, music(m, k){ if (k != null) turn = k; if (m !== mood || k != null){ if (!(mood && m === 'fast')) step = 0; mood = m; sync(); } }, now: () => ({ mood, cur, x, BANK }), unlock(){ init(); if (x && x.state !== 'running') x.resume().then(sync, () => {}); else sync(); }, toggle(k){ S[k] = !S[k]; keep.set('bath_audio', S); this.unlock(); if (x){ mus.gain.value = S.bgm ? 1 : 0; sync(); fxg.gain.value = S.sfx ? .6 : 0; } } };
 })();
 addEventListener('pointerdown', () => SND.unlock()); addEventListener('keydown', () => SND.unlock());
 /* ============================================================
@@ -618,7 +678,7 @@ addEventListener('pointerdown', () => SND.unlock()); addEventListener('keydown',
    ============================================================ */
 const PREFIX = 'bathsplash-kr-v1-', MAXROOM = 24, ROOM_KEY = 'bath_host_room';
 const BOTN = ['식혜', '맥반석', '샴푸캡', '사물함', '바가지', '때타월', '옥돌방', '냉커피'];
-const H = { on: false, solo: false, peer: null, code: '', ps: [], nid: 1, G: null, wins: {}, round: 0, live: false, wait: 0, cfg: { fmt: '2x3', seat: 6, map: 'rand', lvl: 1, win: 2, time: 180, skill: true, fill: true } };
+const H = { on: false, solo: false, peer: null, code: '', ps: [], nid: 1, G: null, wins: {}, round: 0, live: false, wait: 0, cfg: { fmt: '2x3', seat: 6, map: 'rand', lvl: 1, win: 2, time: 120, skill: true, fill: true } };
 const C = { host: false, me: 0, st: null, send: () => {}, fast: () => {}, demo: true, lagless: true, mx: null, my: null, dir: 1, v: 2, moving: 0, pend: [], cn: -1, over: null, dash: 0 };
 const seats = c => FMT[c.fmt].t ? FMT[c.fmt].t * FMT[c.fmt].z : c.seat;
 const wire = (c, m) => { if (c && c.open) try { c.send(m); } catch(e){} };
@@ -635,7 +695,7 @@ const saveRoom = () => { if (H.on && !H.solo && H.code) keep.set(ROOM_KEY, { at:
 function newP(name, o){ const u = new Set(H.ps.map(p => p.ch)), f = CH.map((_, i) => i).filter(i => !u.has(i)); return Object.assign({ id: H.nid++, name, ch: f.length ? pick(f) : Math.random() * CH.length | 0, team: null, want: true, play: true, on: true, win: 0, seen: now() }, o); }
 function hostOpen(solo, name, saved, tries = 0){
   const start = code => { Object.assign(H, { on: true, solo, code, ps: [], G: null, live: false, wins: {} }); C.host = true; C.lagless = true;
-    if (saved){ Object.assign(H.cfg, saved.cfg); H.nid = saved.nid; H.ps = saved.ps.map(p => ({ ...p, on: !!p.local, play: true, seen: now() })); setTimeout(() => { if (!H.live){ H.ps = H.ps.filter(p => p.on); lob(); } }, 60000); } else H.ps = [newP(name || '진행자', { local: true })];
+    if (saved){ Object.assign(H.cfg, saved.cfg); if (![90, 120, 180].includes(H.cfg.time)) H.cfg.time = 120; H.nid = saved.nid; H.ps = saved.ps.map(p => ({ ...p, on: !!p.local, play: true, seen: now() })); setTimeout(() => { if (!H.live){ H.ps = H.ps.filter(p => p.on); lob(); } }, 60000); } else H.ps = [newP(name || '진행자', { local: true })];
     const me = H.ps.find(p => p.local); C.me = me.id; C.send = m => hostMsg(me, m); C.fast = C.send; if (!H.clock){ H.prev = now(); try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),25)']))); w.onmessage = beat; H.clock = w; } catch(e){ H.clock = setInterval(beat, 25); } } lob(); };
   if (solo) return start(''); if (typeof Peer === 'undefined') return home('', '연결 프로그램을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요. 혼자 연습은 지금도 할 수 있어요.');
   wait(saved ? '이전 방을 다시 여는 중' : '방 만드는 중'); const code = saved ? saved.code : Array.from({ length: 5 }, () => pick([...'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'])).join(''), peer = H.peer = new Peer(PREFIX + code); let ok = false;
@@ -680,7 +740,7 @@ function roundEnd(){
   const G = H.G, w = G.done.win, F = FMT[H.cfg.fmt]; if (w >= 0) H.wins[w] = (H.wins[w] || 0) + 1; H.fin = w >= 0 && H.wins[w] >= H.cfg.win; H.wait = now() + 6000;
   for (const p of G.pl){ const t = H.tot[p.id] || (H.tot[p.id] = { pops: 0, saves: 0 }); t.pops += p.pops; t.saves += p.saves; }
   if (H.fin) for (const p of H.ps) if (G.pl.some(e => e.id === p.id && e.team === w)) p.win++;
-  bcast({ t: 'end', win: w, fin: H.fin, wins: H.wins, ffa: !F.t, need: H.cfg.win, rows: G.pl.map(p => ({ id: p.id, name: p.name, ch: p.ch, team: p.team, col: p.col, ...H.tot[p.id] })) }); if (H.fin) saveRoom();
+  bcast({ t: 'end', judge: !!G.done.judge, win: w, fin: H.fin, wins: H.wins, ffa: !F.t, need: H.cfg.win, rows: G.pl.map(p => ({ id: p.id, name: p.name, ch: p.ch, team: p.team, col: p.col, ...H.tot[p.id] })) }); if (H.fin) saveRoom();
 }
 
 /* ============================================================
@@ -689,7 +749,7 @@ function roundEnd(){
 const P = { peer: null, conn: null, code: '', name: '', on: false };
 const token = () => { let t = store.get('bath_tok'); if (!t){ t = Math.random().toString(36).slice(2, 12); store.set('bath_tok', t); } return t; };
 function join(code, name, re = 0){
-  if (typeof Peer === 'undefined') return home(code, '연결 프로그램을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요.'); P.code = code; P.name = name; store.set('bath_room', code); keep.set('bath_name', name); store.set('bath_name', name); if (!re) wait('방에 들어가는 중');
+  if (typeof Peer === 'undefined') return home(code, '연결 프로그램을 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요.'); P.code = code; P.name = name; store.set('bath_room', code); store.set('bath_name', name); keep.set('bath_name', name); if (!re) wait('방에 들어가는 중');
   try { P.peer && P.peer.destroy(); } catch(e){} const peer = P.peer = new Peer(); let ok = false; const cur = () => P.peer === peer; P.seen = now();
   const fail = why => { if (!cur()) return; clearTimeout(g); clearInterval(P.iv); peer.destroy(); P.peer = null; if (why || re >= 6){ C.demo || demo(); return home(code, why || '연결이 끊겼어요. 진행자 화면이 켜져 있는지 확인하고 다시 들어와 주세요.'); } mid('다시 연결하는 중', 0, true); setTimeout(() => { if (!P.peer) join(code, name, re + 1); }, 1500); }, g = setTimeout(() => { if (!ok) fail(re ? '' : '방을 찾지 못했어요. 코드를 다시 확인해 주세요.'); }, 13000);
   peer.on('open', () => { const c = P.conn = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' });
@@ -750,12 +810,11 @@ function control(dt, S){
    화면
    ============================================================ */
 const KEYS = '<dl class="kl"><dt><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></dt><dd>이동 <small>두 개 누르면 대각선</small></dd><dt><kbd>Space</kbd></dt><dd>물풍선 놓기</dd><dt><kbd>Z</kbd></dt><dd>캐릭터 스킬</dd><dt><kbd>X</kbd></dt><dd>바늘로 탈출</dd><dt><kbd>1</kbd>~<kbd>4</kbd></dt><dd>한마디</dd></dl>'; $('keys').innerHTML = KEYS;
-const ITEMS = () => '<ul class="its">' + Object.keys(IT).map(k => `<li><img src="${ico(k)}" alt="">${({ m: '파워업', t: '거북이', u: '해적거북이', x: '비누 (조작 반대)', n: '바늘 (탈출)', h: '방패 (1회)', k: '발차기 신발' })[k] || IT[k].n}</li>`).join('') + '</ul><p class="hint">거북이는 느긋하고, 해적거북이는 아주 빨라요. 타고 있으면 물줄기를 한 번 막아 줘요.</p>';
+const ITEMS = () => '<ul class="its">' + Object.keys(IT).map(k => `<li><img src="${ico(k)}" alt="">${({ m: '파워업', t: '거북이 (느림)', u: '해적거북이 (최고 속도)', x: '비누 (조작 반대)', n: '바늘 (탈출)', h: '방패 (1회)', k: '발차기 신발' })[k] || IT[k].n}</li>`).join('') + '</ul><p class="hint">거북이를 타면 걷는 것보다 느려지고, 해적거북이를 타면 최고 속도로 달려요. 둘 다 물줄기를 한 번 막아 줘요.</p><p class="hint">마지막 45초에는 바깥부터 물이 차오르고 하늘에서 물풍선과 아이템이 떨어져요.</p>';
 const ui = $('ui'), on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
 const snd = () => ['bgm', 'sfx'].map(k => `<button class="s fix" data-snd="${k}" aria-pressed="${SND.S[k]}">${k === 'bgm' ? '음악' : '효과음'} ${SND.S[k] ? '켜짐' : '꺼짐'}</button>`).join('');
 document.addEventListener('click', e => { const b = e.target.closest('[data-snd]'); if (b){ SND.toggle(b.dataset.snd); document.querySelectorAll('[data-snd]').forEach(q => q.outerHTML = snd().match(new RegExp(`<button[^>]*data-snd="${q.dataset.snd}"[^]*?</button>`))[0]); } });
 function wait(t){ document.body.classList.remove('lobby'); ui.innerHTML = `<div class="home"><div class="card"><h2>${t}</h2><p class="hint">잠시만 기다려 주세요.</p></div></div>`; }
-const savedRoom = () => { const s = keep.get(ROOM_KEY); return s && s.code && s.ps && s.ps.length && Date.now() - s.at < 7200000 ? s : null; };
 function home(code = '', err = ''){
   document.body.classList.remove('playing', 'lobby'); backdrop(); if (!C.demo) demo(); C.st = null; const name = keep.get('bath_name') || '';
   ui.innerHTML = `<div class="home"><div class="card"><h1>물벼락 <span>목욕탕</span></h1><p class="lead">물풍선을 터뜨려 상대를 물방울에 가두고, 달려가서 톡! 갇힌 우리 편은 닿기만 해도 구할 수 있어요.</p>
@@ -787,7 +846,7 @@ function lobby(){
   ${h ? `<div class="col">${S.solo ? '' : `<section class="card"><h3>참가자 들어오는 곳</h3><div class="code">${S.code}</div><div class="qr" id="qr"></div><button class="s wide" id="b-c">참가 링크 복사</button></section>`}${help}</div><div class="col">${list}${pickCard}</div>
   <section class="card set">${show}<div class="opts maps"><button class="opt ${M ? '' : 'on'}" data-k="map" data-v='"rand"' aria-pressed="${!M}"><i>?</i>무작위</button>${Object.entries(MAPS).map(([k, m]) => `<button class="opt ${mk === k ? 'on' : ''}" data-k="map" data-v='"${k}"' aria-pressed="${mk === k}"><img src="${thumb(k)}" alt="">${m.n}</button>`).join('')}</div>
   <h3>경기 방식</h3><div class="opts">${Object.entries(FMT).map(([k, f]) => o('fmt', k, f.n, f.d)).join('')}</div>${F.t ? '' : `<h3>개인전 인원</h3><div class="opts">${[2, 3, 4, 6, 8].map(v => o('seat', v, v + '명')).join('')}</div>`}
-  <h3>우승 조건</h3><div class="opts q">${[1, 2, 3, 5].map(v => o('win', v, v + '승')).join('')}</div><h3>한 판 시간</h3><div class="opts">${[120, 180, 240].map(v => o('time', v, v / 60 + '분')).join('')}</div><h3>캐릭터 스킬</h3><div class="opts">${o('skill', true, '사용')}${o('skill', false, '끄기')}</div><h3>빈자리</h3><div class="opts">${o('fill', true, '봇으로 채우기')}${o('fill', false, '비워 두기')}</div>${S.cfg.fill ? `<h3>봇 실력</h3><div class="opts">${['초보', '보통', '고수'].map((t, i) => o('lvl', i, t)).join('')}</div>` : ''}
+  <h3>우승 조건</h3><div class="opts q">${[1, 2, 3, 5].map(v => o('win', v, v + '승')).join('')}</div><h3>한 판 시간</h3><div class="opts">${[90, 120, 180].map(v => o('time', v, v === 90 ? '1분 30초' : v / 60 + '분')).join('')}</div><h3>캐릭터 스킬</h3><div class="opts">${o('skill', true, '사용')}${o('skill', false, '끄기')}</div><h3>빈자리</h3><div class="opts">${o('fill', true, '봇으로 채우기')}${o('fill', false, '비워 두기')}</div>${S.cfg.fill ? `<h3>봇 실력</h3><div class="opts">${['초보', '보통', '고수'].map((t, i) => o('lvl', i, t)).join('')}</div>` : ''}
   ${can ? '' : '<p class="hint" style="margin-bottom:8px">상대가 한 명 이상 있어야 해요. 사람이 모자라면 빈자리를 봇으로 채워 보세요.</p>'}<button class="go" id="b-go" ${can ? '' : 'disabled'}>경기 시작</button></section>` : `<div class="col">${list}${info}</div><div class="col">${pickCard}${help}</div>`}</div>`; ui.scrollTop = top; backdrop(); avT = 0; avatars(now());
   if (h && !S.solo){ if (typeof qrcode !== 'undefined'){ const q = qrcode(0, 'M'); q.addData(url()); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } else $('qr').textContent = 'QR을 불러오지 못했어요. 링크를 복사해 주세요.'; on('b-c', async () => { try { await navigator.clipboard.writeText(url()); $('b-c').textContent = '복사했어요'; } catch(e){ prompt('이 주소를 복사하세요', url()); } }); }
   on('b-go', hostStart); on('b-x', leave); on('b-w', () => C.send({ t: 'want', v: !me.play })); SND.music('lobby');
@@ -799,7 +858,8 @@ function tools(){ $('tools').innerHTML = snd() + (C.host ? '<button class="s" id
 const ICO = {}; const ico = k => ICO[k] || (ICO[k] = (() => { const v = cv2(64, 64), c = v.getContext('2d'); c.translate(32, 32); icon(c, k, 62); return v.toDataURL(); })());
 const put = (id, h) => { const e = $(id); if (e.h !== h){ e.h = h; e.innerHTML = h; } };
 function hud(S){
-  const t = S.tm / 100, l = Math.max(0, Math.ceil(VW.inf.time - Math.max(0, t))), hot = l <= 60; $('clock').className = hot ? 'hot' : ''; put('clock', `${l / 60 | 0}:${String(l % 60).padStart(2, '0')}<small>${hot ? '물이 차오르는 중' : `${C.round}라운드, ${MAPS[VW.inf.map].n}`}</small>`); if (hot) SND.music('fast');
+  const t = S.tm / 100, l = Math.max(0, Math.ceil(VW.inf.time - Math.max(0, t))), hot = l <= LAST; $('clock').className = hot ? 'hot' : ''; put('clock', `${l / 60 | 0}:${String(l % 60).padStart(2, '0')}<small>${hot ? '막판! 물이 차올라요' : `${C.round}라운드, ${MAPS[VW.inf.map].n}`}</small>`); if (hot) SND.music('fast');
+  { const p = S.p.find(p => p[0] === C.me); if (p && p[5] === 1 && p[12] < 45 && !C.over && now() - (VW.tk || 0) > (p[12] < 20 ? 260 : 480)){ VW.tk = now(); SND.fx('tick'); } if (l <= 5 && l > 0 && l !== VW.ls && !C.over){ VW.ls = l; SND.fx('cnt'); } }
   if (t < 0){ const k = Math.ceil(-t); if (k !== cnt && k <= 3){ cnt = k; mid(k); SND.fx('cnt'); } }
   const w = C.wins || {}; put('list', VW.inf.pl.map(i => { const p = S.p.find(p => p[0] === i.id); return `<li style="--c:${i.col}" class="${p[5] === 2 ? 'dead' : p[5] ? 'trap' : ''} ${i.id === C.me ? 'me' : ''}"><img src="${face(i.ch)}" alt=""><span>${esc(i.name)}</span><em>${p[5] === 2 ? '탈락' : p[5] ? '갇힘!' : w[i.team] ? w[i.team] + '승' : ''}</em></li>`; }).join(''));
   const p = C.my0 && S.p.find(p => p[0] === C.me), g = $('gear'); g.hidden = !p; if (!p) return; const c = CH[C.my0.ch], q = (k, v, mx, t) => `<div class="g" aria-label="${t}"><img src="${ico(k)}" width="26" height="26" alt="${t}">${v}<span class="hint nd" style="font-size:12px">최대 ${mx}</span></div>`, cd = p[11] / 100, has = [p[9] >> 7 && (p[9] >> 7 === 1 ? 't' : 'u'), p[9] & 1 && 'k', p[10] && 'n', p[9] & 2 && 'h'].filter(Boolean);
@@ -809,9 +869,10 @@ function hud(S){
 function ending(m){
   C.over = m; C.wins = m.wins; mid(''); const mine = C.my0 && C.my0.team === m.win, w = m.rows.find(r => r.team === m.win), who = m.win < 0 ? '무승부!' : (m.ffa ? esc(w.name) : TEAMS[m.win].n) + (m.fin ? ' 우승!' : ' 승리!'); SND.fx(m.win < 0 || (C.my0 && !mine) ? 'lose' : 'win'); SND.music('lobby');
   const R = m.rows.slice().sort((a, b) => (m.wins[b.team] || 0) - (m.wins[a.team] || 0) || a.team - b.team || b.pops - a.pops), o = $('over'); o.hidden = false;
-  o.innerHTML = `<div class="card"><h2 style="color:${w ? shade(w.col) : INK}">${who}</h2><table><tr><th>${m.need}승 먼저 하면 우승</th><th>승</th><th>잡음</th><th>구출</th></tr>${R.map(r => `<tr style="--c:${r.col}"><td><img src="${face(r.ch)}" alt="">${esc(r.name)}</td><td>${m.wins[r.team] || 0}</td><td>${r.pops}</td><td>${r.saves}</td></tr>`).join('')}</table>${!m.fin ? '<p class="hint" style="text-align:center">잠시 뒤 다음 라운드가 시작돼요</p>' : C.host ? '<button class="go" id="e-a">한 번 더</button><button class="s" style="width:100%;margin-top:8px" id="e-l">대기실로</button>' : '<p class="hint" style="text-align:center">진행자가 다음 경기를 준비하고 있어요</p>'}</div>`;
+  o.innerHTML = `<div class="card"><h2 style="color:${w ? shade(w.col) : INK}">${who}</h2>${m.judge && m.win >= 0 ? '<p class="hint" style="text-align:center;margin:-4px 0 8px">판정승: 남은 사람, 잡은 수, 부순 블록 순서로 정했어요</p>' : ''}<table><tr><th>${m.need}승 먼저 하면 우승</th><th>승</th><th>잡음</th><th>구출</th></tr>${R.map(r => `<tr style="--c:${r.col}"><td><img src="${face(r.ch)}" alt="">${esc(r.name)}</td><td>${m.wins[r.team] || 0}</td><td>${r.pops}</td><td>${r.saves}</td></tr>`).join('')}</table>${!m.fin ? '<p class="hint" style="text-align:center">잠시 뒤 다음 라운드가 시작돼요</p>' : C.host ? '<button class="go" id="e-a">한 번 더</button><button class="s" style="width:100%;margin-top:8px" id="e-l">대기실로</button>' : '<p class="hint" style="text-align:center">진행자가 다음 경기를 준비하고 있어요</p>'}</div>`;
   on('e-a', hostStart); on('e-l', stopGame);
 }
+const savedRoom = () => { const s = keep.get(ROOM_KEY); return s && s.code && s.ps && s.ps.length && Date.now() - s.at < 7200000 ? s : null; };
 /* 첫 화면·대기실 뒤에서 봇끼리 노는 경기 */
 let DG = null, dT = 0;
 function demo(){ C.demo = true; $('game').classList.add('demo'); $('over').hidden = true; $('emo').hidden = true; mid(''); document.body.classList.remove('playing'); demoNew(); }
@@ -821,7 +882,7 @@ setInterval(() => { if (!C.demo || !DG || document.hidden) return; tick(DG, .033
 const boot = () => { backdrop();
 demo(); requestAnimationFrame(frame);
 { const q = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5), s = keep.get(ROOM_KEY), nm = store.get('bath_name') || keep.get('bath_name'), re = (() => { try { return performance.getEntriesByType('navigation')[0].type === 'reload'; } catch(e){ return false; } })();
-  if (q && store.get('bath_room') === q && nm && typeof Peer !== 'undefined') join(q, nm);   /* 메인 로비에서 고른 방·닉네임으로 바로 입장 */ else if (!q && re && s && s.code && Date.now() - s.at < 7200000 && store.get('bath_host')) hostOpen(false, '', s); else home(q); }
+  if (q && store.get('bath_room') === q && nm && typeof Peer !== 'undefined') join(q, nm); /* 메인 로비에서 고른 방·닉네임으로 바로 입장 */ else if (!q && re && s && s.code && Date.now() - s.at < 7200000 && store.get('bath_host')) hostOpen(false, '', s); else home(q); }
 };
 Promise.all(Object.keys(IMGS).map(k => new Promise(ok => { PIC[k].onload = PIC[k].onerror = ok; PIC[k].src = IMGS[k]; }))).then(boot);
 addEventListener('beforeunload', e => { if (C.host && !H.solo && H.on){ store.set('bath_host', 1); saveRoom(); e.preventDefault(); e.returnValue = ''; } else if (!C.host) store.set('bath_host', ''); });

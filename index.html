@@ -276,6 +276,14 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
       <span class="open">방 만들기</span>
     </a>
 
+    <a class="box bath" href="bubble.html">
+      <svg class="bln" viewBox="0 0 190 88" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 62h42M136 62h42" stroke="#38b0dc" stroke-width="16"/><path d="M95 26c21 0 34 15 34 32S115 86 95 86 61 75 61 58s13-32 34-32z" fill="#38b0dc" stroke="#12394f" stroke-width="3.5"/><path d="M88 26l-3-11 10 4 10-4-3 11" fill="#ff7a59" stroke="#12394f" stroke-width="3.5"/><path d="M76 47c3-6 8-9 14-9" stroke="#fff" stroke-width="5"/><path d="M85 60v3M105 60v3M90 70q5 5 10 0" stroke="#12394f" stroke-width="4.5"/><circle cx="24" cy="24" r="8" fill="#fff" stroke="#38b0dc" stroke-width="3"/><circle cx="163" cy="18" r="11" fill="#fff" stroke="#38b0dc" stroke-width="3"/><circle cx="43" cy="11" r="4.500" fill="#fff" stroke="#38b0dc" stroke-width="2.500"/></svg>
+      <h2>물벼락 <b>목욕탕</b></h2>
+      <p>물풍선을 터뜨려 상대를 물방울에 가두고 달려가서 톡! 갇힌 우리 편은 닿기만 해도 구할 수 있어요.</p>
+      <ul class="facts"><li>1~8명</li><li>캐릭터 6종</li><li>맵 10개</li><li>개인전 · 팀전</li><li>봇 대전</li></ul>
+      <span class="open">방 만들기</span>
+    </a>
+
     <a class="box alk" href="alkkagi.html">
       <div class="stones" aria-hidden="true">
         <span class="st a"></span>
@@ -285,14 +293,6 @@ footer{margin-top:40px;font-size:12px;color:rgba(243,238,226,.45)}
       <h2>알까기</h2>
       <p>휴대폰에서 내 돌을 당겼다 놓아 상대 돌을 판 밖으로 날려요. 탈락하면 뽑기로 범퍼·먹구름을 깔아 판을 뒤흔들어요.</p>
       <ul class="facts"><li>2~12명</li><li>개인전 · 팀전</li><li>탈락자 뽑기</li></ul>
-      <span class="open">방 만들기</span>
-    </a>
-
-    <a class="box bath" href="bubble.html">
-      <svg class="bln" viewBox="0 0 190 88" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 62h42M136 62h42" stroke="#38b0dc" stroke-width="16"/><path d="M95 26c21 0 34 15 34 32S115 86 95 86 61 75 61 58s13-32 34-32z" fill="#38b0dc" stroke="#12394f" stroke-width="3.5"/><path d="M88 26l-3-11 10 4 10-4-3 11" fill="#ff7a59" stroke="#12394f" stroke-width="3.5"/><path d="M76 47c3-6 8-9 14-9" stroke="#fff" stroke-width="5"/><path d="M85 60v3M105 60v3M90 70q5 5 10 0" stroke="#12394f" stroke-width="4.5"/><circle cx="24" cy="24" r="8" fill="#fff" stroke="#38b0dc" stroke-width="3"/><circle cx="163" cy="18" r="11" fill="#fff" stroke="#38b0dc" stroke-width="3"/><circle cx="43" cy="11" r="4.500" fill="#fff" stroke="#38b0dc" stroke-width="2.500"/></svg>
-      <h2>물벼락 <b>목욕탕</b></h2>
-      <p>물풍선을 터뜨려 상대를 물방울에 가두고 달려가서 톡! 갇힌 우리 편은 닿기만 해도 구할 수 있어요.</p>
-      <ul class="facts"><li>1~8명</li><li>캐릭터 6종</li><li>맵 10개</li><li>개인전 · 팀전</li><li>봇 대전</li></ul>
       <span class="open">방 만들기</span>
     </a>
 </div></dialog>
@@ -372,8 +372,8 @@ const GAMES = {
   mafia:  { n: '마피아 게임',   cls: 's-maf',  url: 'mafia.html',   max: 20, key: 'mafia', make: '#h-create', resume: '#h-resume', read: std('end') },
   kart:   { n: '보초왕레이싱', cls: 's-kart', url: 'kart.html', more: '혼자 연습하기 · 방 코드로 참가하기',   max: 10, key: 'kart',  make: '#b-host',   resume: '#b-resume', read: `(() => H.open && !H.solo && H.code && { code: H.code, n: H.players.filter(p => p.conn).length, play: H.phase === 'race' })()` },
   fort:   { n: '병맛포트리스', cls: 's-can',  url: 'pogyeok.html', more: '혼자 연습하기 · 방 코드로 참가하기', max: 30, key: 'pog',   make: '#h-new',    resume: '#h-resume', read: `(() => H.on && !H.solo && H.code && { code: H.code, n: H.ps.filter(p => p.on && !p.bot).length, play: !!H.G })()` },
-  alk:    { n: '알까기',       cls: 's-alk',  url: 'alkkagi.html', max: 12, key: 'alk',   make: '#h-create', resume: '#h-resume', read: std('end') },
   bubble: { n: '물벼락 목욕탕', cls: 's-bath', url: 'bubble.html', more: '혼자 연습하기 · 방 코드로 참가하기', max: 24, key: 'bath', name: 'i-n', make: '#b-h', resume: '#b-r', read: `(() => H.on && !H.solo && H.code && { code: H.code, n: H.ps.filter(p => p.on).length, play: !!H.live })()` },
+  alk:    { n: '알까기',       cls: 's-alk',  url: 'alkkagi.html', max: 12, key: 'alk',   make: '#h-create', resume: '#h-resume', read: std('end') },
   catch:  { n: '짭치마인드',   cls: 's-cat',  url: 'catch.html', more: '솔로로 하기 · 방 코드로 참가하기',  max: 20, key: 'jc',    make: '#h-create', resume: '#h-resume', read: std('final') }
 };
 

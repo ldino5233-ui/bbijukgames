@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>물벼락 목욕탕</title>
+<title>워터밤</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -32,7 +32,7 @@ label{display:block;font-weight:700;font-size:14px;margin-bottom:12px}label inpu
 /* 첫 화면 */
 .home{min-height:100%;display:grid;grid-template-columns:minmax(320px,430px) 1fr;align-items:center;padding:28px clamp(16px,4vw,64px);pointer-events:none}
 .home>*{pointer-events:auto}
-.home h1{font:400 clamp(56px,7vw,88px)/.95 var(--fun);color:var(--ink);margin-bottom:10px}.home h1 span{color:var(--red);display:block}
+.home h1{font:400 clamp(56px,7vw,88px)/.95 var(--fun);color:var(--ink);margin-bottom:10px}.home h1 span{color:var(--red)}
 .home .lead{margin-bottom:18px;max-width:34ch;font-weight:600}
 .row{display:flex;gap:8px}.row>*{flex:1}.row .fix{flex:none}
 .or{display:block;margin:20px 0 12px;border-top:2px solid var(--grout)}
@@ -109,7 +109,7 @@ body.touch.playing #pad{width:54vw;height:min(36vh,280px)}.side.r{flex-direction
 @media (max-width:1180px){.lob{grid-template-columns:minmax(0,1fr) 340px}.lob>.col:first-of-type{grid-column:1/-1;grid-template-columns:repeat(3,1fr);order:3}.lob.guest>.col:first-of-type{grid-column:auto;grid-template-columns:1fr;order:0}}
 @media (max-width:860px){.lob,.lob.guest{grid-template-columns:minmax(0,1fr);padding:0 10px 20px}.lob>.col:first-of-type{grid-template-columns:1fr;order:0}}
 @media (max-width:560px){.lob header{gap:6px}.lob header h2{font-size:22px}.lob header .s{padding:6px 8px;font-size:12px;min-height:36px}.teams{gap:14px 8px}.slot{width:50%;min-width:0}.slot canvas{width:78px;height:98px}.ffa .slot{width:33.3%}.team>h4{font-size:18px;padding:9px 10px}.chars{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:124px 1fr;gap:12px}.stage canvas{width:124px;height:150px}}
-/* ===== 채팅 (병맛포트리스와 같은 방식): 닫힘 = 새 글만 잠깐 표시, 열림(.open) = 지난 글 + 입력칸 ===== */
+/* ===== 채팅 (탱크히어로즈와 같은 방식): 닫힘 = 새 글만 잠깐 표시, 열림(.open) = 지난 글 + 입력칸 ===== */
 #chat{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:12px;width:var(--chw,220px);z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
 #c-log{width:100%;max-height:150px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;align-items:flex-start}#c-log p{flex:none;background:rgba(20,32,48,.88);color:#fff;font-weight:500;border-radius:7px;padding:3px 9px;font-size:14px;line-height:1.45;transition:opacity .5s;overflow-wrap:anywhere;max-width:100%}#c-log b{font-weight:800;margin-right:7px}#c-log .old{opacity:0}
 #c-btn{pointer-events:auto;font-weight:700;font-size:13px;background:linear-gradient(#fff,#e6ecf0);border:0;border-radius:10px;padding:7px 12px;box-shadow:0 3px 0 #8fa0ae}#c-btn kbd{margin-left:6px;font-size:11px}#c-btn i{font-style:normal;background:var(--red);color:#fff;border-radius:9px;padding:1px 7px;margin-left:6px;font-size:12px}
@@ -645,7 +645,7 @@ const WAVE = (() => {
 })();
 const SND = (() => {
   const S = Object.assign({ bgm: !TOUCH, sfx: true }, keep.get('bath_audio') || {}); let x, out, mus, fxg, noise, timer, step = 0, next = 0, mood = '', syn, cur = null, turn = 0;
-  /* 상황별 곡. 대기실은 레이싱·병맛포트리스와 같은 곡, 경기 음악은 병맛포트리스 전투 음악 중에서 고름. TRIM = 앞뒤 빈 소리 길이와 음량 보정. 여러 곡이면 라운드마다 번갈아 나옴. 파일이 없으면 합성 음악이 대신 나옴 */
+  /* 상황별 곡. 대기실은 레이싱·탱크히어로즈와 같은 곡, 경기 음악은 탱크히어로즈 전투 음악 중에서 고름. TRIM = 앞뒤 빈 소리 길이와 음량 보정. 여러 곡이면 라운드마다 번갈아 나옴. 파일이 없으면 합성 음악이 대신 나옴 */
   const SONGS = { lobby: ['Korean Night Market Fun'], play: ['중반1', '중반4'], fast: ['후반2'] }, TRIM = { '중반1': [0, .5, 1.1], '중반4': [.35, .9, 1.06], '후반2': [.15, 1.1, 1.02] }, VOL = .4, tr = {};
   const hz = n => 440 * 2 ** ((n - 69) / 12);
   function init(){ if (x) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return; x = new A(); out = x.createDynamicsCompressor(); out.connect(x.destination); mus = x.createGain(); mus.gain.value = S.bgm ? 1 : 0; mus.connect(out); syn = x.createGain(); syn.gain.value = .22; syn.connect(mus); fxg = x.createGain(); fxg.gain.value = S.sfx ? .6 : 0; fxg.connect(out); noise = x.createBuffer(1, x.sampleRate, x.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; timer = setInterval(song, 60); bank(); }
@@ -855,7 +855,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-snd]
 function wait(t){ document.body.classList.remove('lobby'); chatUi(); ui.innerHTML = `<div class="home"><div class="card"><h2>${t}</h2><p class="hint">잠시만 기다려 주세요.</p></div></div>`; }
 function home(code = '', err = ''){
   document.body.classList.remove('playing', 'lobby'); backdrop(); if (!C.demo) demo(); C.st = null; chatReset(); const name = keep.get('bath_name') || '';
-  ui.innerHTML = `<div class="home"><div class="card"><h1>물벼락 <span>목욕탕</span></h1><p class="lead">물풍선을 터뜨려 상대를 물방울에 가두고, 달려가서 톡! 갇힌 우리 편은 닿기만 해도 구할 수 있어요.</p>
+  ui.innerHTML = `<div class="home"><div class="card"><h1>워터<span>밤</span></h1><p class="lead">물풍선을 터뜨려 상대를 물방울에 가두고, 달려가서 톡! 갇힌 우리 편은 닿기만 해도 구할 수 있어요.</p>
   <label>닉네임<input type="text" id="i-n" maxlength="8" value="${esc(name)}" placeholder="8글자까지" autocomplete="off"></label>
   ${!code && savedRoom() ? `<button class="go" id="b-r" style="margin-bottom:8px">이전 방 이어하기 (${esc(savedRoom().code)})</button>` : ''}${code ? `<button class="go" id="b-j">${esc(code)} 방 들어가기</button>` : `<button class="go" id="b-h">방 만들기</button><span class="or"></span><div class="row"><input type="text" id="i-c" maxlength="5" placeholder="방 코드 5자리" autocomplete="off" autocapitalize="characters" aria-label="방 코드"><button class="s fix" id="b-j">들어가기</button></div>`}
   <p class="err" role="alert">${esc(err)}</p><div class="row" style="margin-top:10px"><button class="s" id="b-s">봇이랑 혼자 연습</button>${snd()}</div><a class="bk" href="index.html">← 다른 게임 고르기</a></div></div>`;
@@ -879,7 +879,7 @@ function lobby(){
   const show = `<div class="mapv">${M ? `<img src="${thumb(mk)}" alt="">` : `<div class="mix">${['hot', 'camp', 'candy', 'slide', 'beach', 'space'].map(k => `<img src="${thumb(k)}" alt="">`).join('')}</div>`}<p><b>${M ? M.n : '무작위 맵'}</b>${M ? M.d : '판마다 다른 맵이 나와요'}</p></div>`;
   const list = `<section class="room"><div class="teams">${teams}</div>${wt.length ? `<p class="wt">관전 ${wt.length}명: ${wt.map(p => esc(p.name)).join(', ')}</p>` : ''}</section>`;
   const info = `<section class="card"><h3>${F.n}, ${S.cfg.win}승 먼저 하면 우승</h3>${show}<p class="hint">진행자가 시작하면 바로 경기로 넘어가요.</p></section>`, help = `<section class="card"><h3>조작법</h3>${howto}</section><section class="card"><h3>아이템</h3>${ITEMS()}</section>`;
-  ui.innerHTML = `<div class="lob ${h ? '' : 'guest'}"><header><h2>물벼락 <span>목욕탕</span></h2>${snd()}<button class="s fix" id="b-x">${h && !S.solo ? '방 닫기' : '나가기'}</button></header>
+  ui.innerHTML = `<div class="lob ${h ? '' : 'guest'}"><header><h2>워터<span>밤</span></h2>${snd()}<button class="s fix" id="b-x">${h && !S.solo ? '방 닫기' : '나가기'}</button></header>
   ${h ? `<div class="col">${S.solo ? '' : `<section class="card"><h3>참가자 들어오는 곳</h3><div class="code">${S.code}</div><div class="qr" id="qr"></div><button class="s wide" id="b-c">참가 링크 복사</button></section>`}${help}</div><div class="col">${list}${pickCard}</div>
   <section class="card set">${show}<div class="opts maps"><button class="opt ${M ? '' : 'on'}" data-k="map" data-v='"rand"' aria-pressed="${!M}"><i>?</i>무작위</button>${Object.entries(MAPS).map(([k, m]) => `<button class="opt ${mk === k ? 'on' : ''}" data-k="map" data-v='"${k}"' aria-pressed="${mk === k}"><img src="${thumb(k)}" alt="">${m.n}</button>`).join('')}</div>
   <h3>경기 방식</h3><div class="opts">${Object.entries(FMT).map(([k, f]) => o('fmt', k, f.n, f.d)).join('')}</div>${F.t ? '' : `<h3>개인전 인원</h3><div class="opts">${[2, 3, 4, 6, 8].map(v => o('seat', v, v + '명')).join('')}</div>`}

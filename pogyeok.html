@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>병맛포트리스</title>
+<title>탱크히어로즈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gothic+A1:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -29,7 +29,7 @@ label{display:block;font-weight:800;font-size:14px;margin-bottom:12px}
 input:not([type=range]){display:block;width:100%;margin-top:4px;background:#fff;border:2.5px solid var(--ink);border-radius:9px;padding:11px 12px;font-size:17px;font-weight:700}input::placeholder{color:#8a8674}input[type=range]{width:100%;accent-color:var(--red)}
 .hint{font-size:14px;color:var(--sub)}.hint b{color:var(--ink)}.err{color:#b32812;font-weight:800;font-size:14px;margin-top:10px}.err:empty{display:none}
 .two,.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.logo{font:400 clamp(50px,9vw,78px)/.92 var(--fun);color:var(--must);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;letter-spacing:-1px;filter:drop-shadow(0 6px 0 rgba(28,35,38,.55))}.logo span{display:block;font-size:.5em;color:#fff;-webkit-text-stroke-width:8px;letter-spacing:0;margin-bottom:2px}
+.logo{font:400 clamp(50px,9vw,78px)/.92 var(--fun);color:var(--must);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;letter-spacing:-1px;filter:drop-shadow(0 6px 0 rgba(28,35,38,.55))}.logo span{display:block;font-size:.8em;margin-bottom:.04em;color:#fff;-webkit-text-stroke-width:8px;letter-spacing:0;margin-bottom:2px}
 /* 첫 화면 */
 .home{max-width:440px;margin:0 auto;padding:max(20px,5vh) 22px 40px;display:grid;gap:18px}
 .back{justify-self:start;color:#fff;font-weight:800;font-size:14px;text-decoration:none;background:var(--ink);padding:7px 13px;border-radius:9px}
@@ -2020,7 +2020,7 @@ function paintShot(c, s){
   if (s.stage) for (let i = 0; i < s.stage; i++){ const x = 74 - i * 25, y0 = i ? 34 : 25; g.setLineDash([3, 4]); ln(g, '#e4472b', 2, x - 8, y0, x + 3, 62); g.setLineDash([]); g.save(); g.translate(x, 50 - i * 5); g.rotate(1.1); g.scale(.7, .7); SHELL.bst(g, 0); g.restore(); }
   g.restore();
 }
-const LOGO = `<h1 class="logo"><span>병맛</span>포트리스</h1>`;
+const LOGO = `<h1 class="logo"><span>탱크</span>히어로즈</h1>`;
 function screenHome(code, err){
   setS('home'); C.host = false; C.g = null; C.res = null; if (!DEMO.units.length || R.key !== DEMO.key) startDemo(); SND.bgm('camp');
   ui.innerHTML = `<main class="home"><a class="back" href="./">← 게임 목록</a>${LOGO}<p class="lead">바람을 읽고 땅까지 파내는 턴제 포격전</p>

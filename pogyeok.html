@@ -204,6 +204,8 @@ canvas.tk{display:block;width:84px;height:75px}canvas.mini{width:46px;height:41p
 #con #fire{background:none;border-image:var(--k-btr) 28 fill/17px stretch;box-shadow:none;-webkit-text-stroke:5px #7c1f18;paint-order:stroke fill}#con #fire.dn{filter:brightness(.8)}#con #fire[aria-disabled]{border-image-source:var(--k-btg);-webkit-text-stroke-color:#4b5763}
 .bar{background:#20262d!important}.mv i{background:#20262d}#dial{background:radial-gradient(circle at 50% 90%,#fff3d2,#e2cb9a)}#wxb .sd{border-image:var(--k-btr) 28 fill/12px stretch;color:#fff}
 #tip{border-image-width:13px;padding:14px 16px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+[data-s=lobby] .go.rdb.on,#res .go.rdb.on{filter:hue-rotate(135deg) saturate(.85) brightness(.95)}#res .go[disabled]{filter:grayscale(1) opacity(.75)}
+.rd{font-style:normal;font-weight:800;font-size:12px;line-height:1;padding:4px 6px;border-radius:6px;background:#75808c;color:#fff}.rd.y{background:#0f8a52}.rd.h{background:#1c2c32}
 </style>
 </head>
 <body data-s="home">
@@ -1095,7 +1097,7 @@ function botPlan(G, u, lvl){
       s += Math.random() * 10; if (!best || s < best.s) best = { s, a, p: pw, f };
     } }
   if (!best) return { a: (T.a[0] + T.a[1]) / 2, p: .6, f: u.f, s: 999 };
-  const er = [.055, .026, .007][lvl], ea = [3, 1.4, .3][lvl], g = () => (Math.random() + Math.random() + Math.random()) / 1.5 - 1;
+  const er = [.13, .046, .02][lvl], ea = [6.5, 2.4, 1][lvl], g = () => (Math.random() + Math.random() + Math.random()) / 1.5 - 1;
   best.p = clamp(best.p + g() * er, .1, 1); best.a = clamp(best.a + g() * ea, T.a[0], T.a[1]); return best;
 }
 /* ============================================================
@@ -1593,16 +1595,17 @@ function hostJoin(c, d){
   if (!p && same && !same.on && !same.bot) p = same; if (same && same !== p) return no('이미 사용 중인 닉네임이에요.');
   const was = !!p; if (p){ const o = p.conn; p.conn = c; if (o && o !== c) try { o.close(); } catch(e){} p.on = true; p.seen = now(); p.tok = tok; autoOn(p, false); }
   else { if (H.ps.length >= MAXROOM) return no('방이 가득 찼어요.'); p = newP(name); p.tok = tok; p.conn = c; if (playing().length >= MAXP){ const b = !H.G && H.ps.find(x => x.bot && x.play); if (b) H.ps = H.ps.filter(x => x !== b); else p.play = false; } if (d.me) p.prof(d.me); p.seen = now(); H.ps.push(p); }
-  hsend(p, { t: 'welcome', id: p.id }); hsend(p, { t: 'chats', l: H.chat.slice(-15) }); lob(); if (H.G) hsend(p, full()); else if (was) hsend(p, { t: 'home' });
+  hsend(p, { t: 'welcome', id: p.id }); hsend(p, { t: 'chats', l: H.chat.slice(-15) }); lob(); if (H.G){ hsend(p, full()); if (H.G.phase === 'end' && H.G.endM) hsend(p, H.G.endM); } else if (was) hsend(p, { t: 'home' });
 }
 function autoOn(p, v){ const u = H.G && H.G.units.find(q => q.pid === p.id); if (u) u.auto = v; }
 function kick(id){ const p = hp(id); if (!p) return; hsend(p, { t: 'kicked' }); autoOn(p, true); const c = p.conn; setTimeout(() => { try { c && c.close(); } catch(e){} }, 300); H.ps = H.ps.filter(x => x !== p); lob(); }
-function lob(){ saveRoom(); bcast({ t: 'lob', code: H.code, solo: H.solo, cfg: H.cfg, busy: !!H.G, ps: H.ps.map(p => ({ id: p.id, name: p.name, team: p.team, play: p.play, on: p.on, bot: !!p.bot, local: !!p.local, tank: p.tank, tank2: p.tank2, xp: p.xp, win: p.win, items: p.items })) }); }
+function lob(){ saveRoom(); bcast({ t: 'lob', code: H.code, solo: H.solo, cfg: H.cfg, busy: !!H.G, ps: H.ps.map(p => ({ id: p.id, name: p.name, team: p.team, play: p.play, on: p.on, bot: !!p.bot, local: !!p.local, tank: p.tank, tank2: p.tank2, xp: p.xp, win: p.win, items: p.items, rd: !!p.ready })) }); }
 
 function hostMsg(p, d){
   const G = H.G, u = G && G.units.find(q => q.pid === p.id), my = u && G.phase === 'aim' && G.turn === u.id && !u.auto;
   switch (d.t){
-    case 'set': p.prof(Object.assign({ xp: p.xp }, d)); if (!G && (d.team === 0 || d.team === 1)) p.team = d.team; if (!G && typeof d.play === 'boolean' && d.play !== p.play){ if (d.play && playing().length >= MAXP) hsend(p, { t: 'note', x: '자리가 꽉 찼어요 (최대 ' + MAXP + '명)' }); else { p.play = d.play; if (p.play){ p.play = false; p.team = smallTeam(); p.play = true; } } } lob(); break;
+    case 'set': p.prof(Object.assign({ xp: p.xp }, d)); if (!G && (d.team === 0 || d.team === 1)) p.team = d.team; if (!G && typeof d.play === 'boolean' && d.play !== p.play){ if (d.play && playing().length >= MAXP) hsend(p, { t: 'note', x: '자리가 꽉 찼어요 (최대 ' + MAXP + '명)' }); else { p.play = d.play; p.ready = false; if (p.play){ p.play = false; p.team = smallTeam(); p.play = true; } } } lob(); break;
+    case 'ready': if (!p.local && p.play && !G){ p.ready = !!d.v; lob(); } break;
     case 'mv': if (my){ u.mvd = Math.sign(d.d) || 0; if (u.mvd && u.mvd !== u.f){ u.f = u.mvd; u.mvAt = now() + 110; posAll(u); } } break;
     case 'aim': if (my && isFinite(d.a)){ u.a = clamp(+d.a, ...TK[u.tank].a); bcast({ t: 'aim', id: u.id, a: u.a, c: d.c ? 1 : 0 }, p.id); } break;
     /* 내 차례가 아닐 때: 각도와 방향만 미리 맞춤. 위치·이동 거리는 그대로 */
@@ -1617,7 +1620,9 @@ function hostMsg(p, d){
 }
 
 /* ── 게임 시작 ── */
-function whyNot(){ const a = playing(); if (a.length < 2) return '탱크가 2대 이상 필요해요. 봇을 추가해도 돼요'; if (H.cfg.mode !== 'ffa' && new Set(a.map(p => p.team)).size < 2) return '두 팀에 한 명씩은 있어야 해요'; return ''; }
+/* 준비: 대기실에서는 함께 뛰는 참가자가 모두 준비해야 진행자가 시작할 수 있음. 결과 화면의 다시 하기는 준비 없이 바로 (진행자, 봇, 관전자, 끊긴 사람은 빼고 셈). 경기가 시작되면 모두 풀림 */
+const hWait = () => H.solo || H.re ? [] : H.ps.filter(p => p.play && p.on && !p.bot && !p.local && !p.ready);
+function whyNot(){ const a = playing(); if (a.length < 2) return '탱크가 2대 이상 필요해요. 봇을 추가해도 돼요'; if (H.cfg.mode !== 'ffa' && new Set(a.map(p => p.team)).size < 2) return '두 팀에 한 명씩은 있어야 해요'; const r = hWait(); return r.length ? '기다리는 중: ' + r.map(p => p.name).join(', ') : ''; }
 /* 랜덤: 화룡이 10%, 강철기사 5%, 나머지 85%는 보통 탱크 */
 const realTank = k => { if (TK[k]) return k; let q = Math.random(); for (const h of HIDDEN) if ((q -= h.odds) < 0) return h.id; return TANKS[Math.random() * TANKS.length | 0].id; };
 function gear(u, k, hpv, shv){ const T = TK[k]; u.tank = k; u.mx = T.hp; u.mxs = T.sh || 0; u.hp = hpv == null ? T.hp : hpv; u.sh = shv == null ? u.mxs : shv; u.a = (T.a[0] + T.a[1]) / 2; u.fz = 0; }
@@ -1630,7 +1635,7 @@ function hostStart(){
   if (c.mode === 'ffa') ps.forEach((p, i) => put(p, [130 + (W - 260) * i / ps.length, 130 + (W - 260) * (i + 1) / ps.length]));
   else { const sw = Math.random() < .5 ? 1 : 0; [0, 1].forEach(t => teams[t].forEach((p, i) => { const side = t ^ sw, n = teams[t].length, w = (W / 2 - 220) / n, a = 120 + w * i; put(p, side ? [W - a - w, W - a] : [a, a + w], side ? [W / 2 + 60, W - 110] : [110, W / 2 - 60]); })); }
   if (c.mode === 'score') G.lives = teams.map(t => Math.max(...teams.map(q => q.length)) + 1);
-  lob(); bcast(full()); G.until = now() + 2600;
+  H.ps.forEach(p => p.ready = false); lob(); bcast(full()); G.until = now() + 2600;
 }
 const pubU = u => ({ id: u.id, pid: u.pid, name: u.name, bot: u.bot, team: u.team, tank: u.tank, hp: u.hp, mx: u.mx, sh: u.sh, mxs: u.mxs, x: Math.round(u.x), y: Math.round(u.y), f: u.f, tl: +u.tl.toFixed(2), a: Math.round(u.a), dl: Math.round(u.dl), ss: u.ss, fz: u.fz, dead: u.dead, gone: !!u.gone, items: u.items, alt: u.alt || null, sk: u.sk == null ? null : u.sk, dmg: u.dmg, kills: u.kills, seat: u.seat });
 const snap = () => { const G = H.G; return { units: G.units.map(pubU), turn: G.turn, phase: G.phase, wind: G.wind, wx: G.wx, wq: G.wq, wt: G.wt, pl: G.pl, pq: G.pq, pt: G.pt, lives: G.lives, left: G.phase === 'aim' ? Math.max(0, G.tEnd - now()) : 0, mg: G.mg, tno: G.tno, used: !!G.used, sd: G.sd || null }; };
@@ -1666,11 +1671,11 @@ function tick(){
   if (u.auto) botTick(G, u, t); else if (t > G.tEnd + 1300){ u.dl += 300 + H.cfg.time * 10; bcast({ t: 'say', id: u.id, x: '시간 초과…' }); afterShot(); }
 }
 function botTick(G, u, t){
-  if (!G.bot){ const lvl = u.bot ? H.cfg.lvl : 1; G.bot = { at: t + (900 + Math.random() * 700) * (G.fast ? .45 : 1), lvl, mv: Math.random() < .3 ? { d: pick([1, -1]), til: t + 700 } : null }; const near = G.bot.mv && !solid(G.mask, u.x + G.bot.mv.d * 50, u.y + 40); if (near) G.bot.mv = null; const h = u.items.includes('heal') && u.hp < u.mx * .55 ? 'heal' : null; if (h) useNow(u, h); return; }
+  if (!G.bot){ const lvl = u.bot ? H.cfg.lvl : 1; G.bot = { at: t + (900 + Math.random() * 700) * (G.fast ? .45 : 1), lvl, mv: Math.random() < .3 ? { d: pick([1, -1]), til: t + 700 } : null }; const near = G.bot.mv && !solid(G.mask, u.x + G.bot.mv.d * 50, u.y + 40); if (near) G.bot.mv = null; const h = u.items.includes('heal') && u.hp < u.mx * .55 && (lvl || Math.random() < .35) ? 'heal' : null; if (h) useNow(u, h); return; }
   const b = G.bot; if (b.mv){ if (t < b.mv.til && solid(G.mask, u.x + b.mv.d * 30, u.y + 40)){ u.mvd = b.mv.d; u.f = b.mv.d; } else { u.mvd = 0; b.mv = null; } return; }
   if (t < b.at) return; if (!b.p){ b.p = botPlan(G, u, b.lvl) || { a: 45, p: .5, f: u.f }; if (b.p.f !== u.f){ u.f = b.p.f; posAll(u); } b.a0 = u.a; b.s = t; return; }
   const k = G.fast ? .6 : 1, q = clamp((t - b.s) / (900 * k), 0, 1); u.a = b.a0 + (b.p.a - b.a0) * q; bcast({ t: 'aim', id: u.id, a: +u.a.toFixed(1), c: q >= 1 ? 1 : 0 }); if (t < b.s + (900 + b.p.p * 2100) * k) return;
-  const hit = b.p.s < 60; let s = u.ss <= 0 && hit && Math.random() < .75 ? 2 : Math.random() < (hit ? .62 : .3) ? 1 : 0, it = null; if (!G.used && hit && b.lvl > 0) for (const k of ['dual', 'power']) if (u.items.includes(k) && Math.random() < .4 && !(k === 'dual' && s === 2)){ it = k; break; }
+  const hit = b.p.s < 60; let s = u.ss <= 0 && hit && Math.random() < [.3, .55, .75][b.lvl] ? 2 : Math.random() < (hit ? [.35, .5, .62][b.lvl] : .3) ? 1 : 0, it = null; if (!G.used && hit && b.lvl > 0) for (const k of ['dual', 'power']) if (u.items.includes(k) && Math.random() < .4 && !(k === 'dual' && s === 2)){ it = k; break; }
   fire(u, s, b.p.a, b.p.p, it);
 }
 function takeItem(u, k){ const i = u.items.indexOf(k); if (i < 0 || H.G.used) return false; u.items.splice(i, 1); u.dl += ITEMS[k].dl; H.G.used = true; return true; }
@@ -1705,12 +1710,12 @@ function afterShot(){
 /* 봇도 하늘 지원을 함. 바람에 밀릴 거리를 어림해서 던짐 */
 function botSky(G, u){
   const al = G.units.filter(v => !v.dead), hurt = al.filter(v => !foe(G, u, v) && v.hp < v.mx * .6), k = G.mode !== 'ffa' && hurt.length && Math.random() < .5 ? 'pack' : 'mallet', v = pick(k === 'pack' ? hurt : al.filter(q => foe(G, u, q))); if (!v) return;
-  const [ax, ay] = windAcc(G, 1), fall = Math.sqrt(2 * (v.y - SKY_Y) / Math.max(200, GRAV + ay)), er = [150, 80, 35][H.cfg.lvl]; u.drop = { k, x: clamp(v.x - ax * fall * fall / 2 * .93 + (Math.random() - .5) * 2 * er, 20, W - 20) };
+  const [ax, ay] = windAcc(G, 1), fall = Math.sqrt(2 * (v.y - SKY_Y) / Math.max(200, GRAV + ay)), er = [230, 130, 65][H.cfg.lvl]; u.drop = { k, x: clamp(v.x - ax * fall * fall / 2 * .93 + (Math.random() - .5) * 2 * er, 20, W - 20) };
 }
 function checkEnd(){
   const G = H.G, al = G.units.filter(u => !u.dead || (G.mode === 'tag' && u.alt && u.alt.hp > 0)); let win = null; if (G.mode === 'score'){ if (G.lives[0] <= 0 || G.lives[1] <= 0) win = G.lives[0] > 0 ? 0 : G.lives[1] > 0 ? 1 : 'draw'; else return false; } else { const s = new Set(al.map(sideOf)); if (s.size > 1) return false; win = s.size ? [...s][0] : 'draw'; }
   G.phase = 'end'; const rows = G.units.map(u => { const w = sideOf(u) === win; return { id: u.id, pid: u.pid, name: u.name, bot: u.bot, team: u.team, tank: u.tank, dmg: Math.round(u.dmg), kills: u.kills, win: w, gold: Math.max(0, Math.round(u.dmg / 12)) + u.kills * 40 + (w ? 120 : 30) }; }).sort((a, b) => b.win - a.win || b.dmg - a.dmg);
-  rows.forEach(r => { const p = hp(r.pid); if (p && r.win) p.win++; }); saveRoom(); bcast({ t: 'end', n: G.n, win, mode: G.mode, rows }); return true;
+  rows.forEach(r => { const p = hp(r.pid); if (p && r.win) p.win++; }); saveRoom(); bcast(G.endM = { t: 'end', n: G.n, win, mode: G.mode, rows }); return true;
 }
 function toLobby(){ H.G = null; H.ps = H.ps.filter(p => p.on || p.bot); lob(); bcast({ t: 'home' }); }
 /* ============================================================
@@ -2037,9 +2042,17 @@ const badge = xp => { const r = rankOf(xp); return `<em class="rk r${r}">${RANKS
 function prof(o){ Object.assign(ME, o); saveMe(); C.send(Object.assign({ t: 'set', tank: ME.tank, tank2: ME.tank2, items: ME.items  , xp: ME.xp })); }
 const seg = (k, opts) => `<div class="seg">${opts.map(([v, n]) => `<button type="button" data-c="${k}" data-v='${JSON.stringify(v)}' class="${H.cfg[k] === v ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 const ki = k => `<i class="ki" style="background-image:var(--i-${k})"></i>`;
+const rdOf = L => { const a = L.solo ? [] : L.ps.filter(p => p.play && p.on && !p.bot && !p.local); return { n: a.length, k: a.filter(p => p.rd).length, w: a.filter(p => !p.rd).map(p => p.name), all: a.every(p => p.rd) }; };
+const rdBtn = L => { const me = L.ps.find(p => p.id === C.me); if (!me || !me.play) return ''; const q = rdOf(L); return `<button type="button" class="go rdb ${me.rd ? 'on' : ''}" data-ready="${me.rd ? 0 : 1}" aria-pressed="${me.rd}">${me.rd ? '준비 완료!' : '준비'}</button><p class="hint">${me.rd ? (q.all ? '모두 준비했어요. 곧 시작해요' : `준비 ${q.k}/${q.n}, 다시 누르면 취소돼요`) : '준비되면 눌러 주세요. 모두 준비해야 시작돼요'}</p>`; };
+/* 결과 화면 아래 단추: 준비 없이 진행자가 바로 다시 하거나 대기실로 감 */
+function resFoot(){
+  const f = $('r-ft'); if (!f) return; if (!C.host){ f.innerHTML = '<p class="hint">진행자가 다음 판을 준비하고 있어요</p>'; return; }
+  f.innerHTML = '<div class="two2"><button type="button" class="go" id="r-re">한 판 더</button><button type="button" class="s" id="r-lb">대기실로</button></div>';
+  $('r-re').onclick = () => { H.G = null; H.re = true; if (whyNot()) toLobby(); else hostStart(); H.re = false; }; $('r-lb').onclick = toLobby;
+}
 function screenLobby(){
   const L = C.lob; if (!L) return; const first = C.screen !== 'lobby'; if (first){ setS('lobby'); startDemo(); SND.bgm('camp'); $('res').hidden = true; } const me = lobMe() || {}, host = C.host, c = L.cfg, inG = L.ps.filter(p => p.play), ffa = c.mode === 'ffa', busy = L.busy && !C.g;
-  const row = p => `<li class="${p.id === C.me ? 'me' : ''} ${p.on || p.bot ? '' : 'off'}">${tcv(p.tank, 'mini')}<div><b>${esc(p.name)}</b>${p.bot ? '<em class="rk">봇</em>' : badge(p.xp)}${p.win ? `<small>${p.win}승</small>` : ''}</div>${host && p.play && !ffa && p.id !== C.me ? `<button type="button" class="s" data-tm="${p.id}" title="팀 바꾸기">⇄</button>` : ''}${host && p.id !== C.me ? `<button type="button" class="s" data-kick="${p.id}" title="내보내기">×</button>` : ''}</li>`;
+  const row = p => `<li class="${p.id === C.me ? 'me' : ''} ${p.on || p.bot ? '' : 'off'}">${tcv(p.tank, 'mini')}<div><b>${esc(p.name)}</b>${p.bot ? '<em class="rk">봇</em>' : badge(p.xp)}${p.win ? `<small>${p.win}승</small>` : ''}${L.solo || p.bot || !p.on || !p.play ? '' : `<em class="rd ${p.local ? 'h' : p.rd ? 'y' : ''}">${p.local ? '진행자' : p.rd ? '준비' : '대기'}</em>`}</div>${host && p.play && !ffa && p.id !== C.me ? `<button type="button" class="s" data-tm="${p.id}" title="팀 바꾸기">⇄</button>` : ''}${host && p.id !== C.me ? `<button type="button" class="s" data-kick="${p.id}" title="내보내기">×</button>` : ''}</li>`;
   const col = t => `<div class="team t${t}"><h3>${ki('shield')}${TEAMN[t]} <small>${inG.filter(p => p.team === t).length}명</small></h3><ul>${inG.filter(p => p.team === t).map(row).join('') || '<li class="none">비어 있어요</li>'}</ul>${me.play && me.team !== t ? `<button type="button" class="s wide" data-myteam="${t}">${TEAMN[t]}으로 가기</button>` : ''}</div>`;
   const spect = L.ps.filter(p => !p.play), T = TK[pickN === 1 ? ME.tank : ME.tank2], url = L.code ? joinUrl(L.code) : '';
   const bar = (n, v, x) => `<div class="stat"><span>${n}</span><i><u style="width:${v * 100}%"></u></i><b>${x}</b></div>`, used = ME.items.reduce((s, k) => s + ITEMS[k].sl, 0);
@@ -2047,14 +2060,14 @@ function screenLobby(){
     ${T ? `<div class="hero"><div class="ped">${tcv(T.id, 'big').replace('width="168" height="150"', 'width="500" height="446"')}</div><div><h3>${T.n} <em class="ty ty-${T.ty}">${ARMOR[T.ty]}</em></h3><p>${T.tip}</p>${bar('체력', (T.hp + (T.sh || 0)) / 1150, T.sh ? T.hp + '+' + T.sh : T.hp)}${bar('이동', T.mv / 115, T.mv)}<div class="stat"><span>각도</span><b>${T.a[0]}°~${T.a[1]}°</b><span>${ATK[T.at][0]} 공격: ${ATK[T.at][1]}에 강함</span></div></div></div>` : ''}<div class="cards">${TANKS.map(q => q.id).concat('rand').map(k => `<button type="button" class="card ${(pickN === 1 || c.mode !== 'tag' ? ME.tank : ME.tank2) === k ? 'on' : ''}" data-tank="${k}">${tcv(k)}<span>${k === 'rand' ? '랜덤' : TK[k].n}</span></button>`).join('')}</div>
     ${T ? `<div class="spec"><ol>${T.s.map((s, i) => `<li><canvas data-wp="${T.id}:${i}" width="336" height="184"></canvas><div><h4><em>${['1번', '2번', '필살'][i]}</em>${s.n}</h4><p>${s.t}</p><p class="use">${TIPS[T.id][i]}</p>${nums(s, T)}</div></li>`).join('')}</ol></div>` : `<div class="spec rnd"><div><h3>랜덤</h3><p>시작할 때 아무 탱크나 골라 드려요. 아주 가끔, 고를 수 없는 <b>히든 탱크</b>가 나타나요!</p></div><div class="hid">${HIDDEN.map(h => `<div>${tcv(h.id, 'big sil')}<b>${h.odds * 100}%</b><span>${h.s[2].n}의 주인</span></div>`).join('')}</div></div>`}`
   : `<p class="hint">${SLOTS}칸까지 챙길 수 있어요. 한 차례에 하나씩, 한 번 쓰면 없어져요. 지금 ${used}칸 사용 중</p><div class="pack">${ME.items.map((k, i) => `<button type="button" data-rm="${i}" class="sl${ITEMS[k].sl}" title="빼기">${icon(k)}<b>×</b></button>`).join('')}${'<i></i>'.repeat(SLOTS - used)}</div><div class="ilist">${Object.keys(ITEMS).map(k => `<button type="button" data-add="${k}" class="${used + ITEMS[k].sl > SLOTS ? 'full' : ''}">${icon(k)}<span><b>${ITEMS[k].n}</b>${ITEMS[k].t}<i class="use">${ITEMS[k].u}</i></span><small>${ITEMS[k].sl}칸<br>딜레이 +${ITEMS[k].dl}</small></button>`).join('')}</div>`;
-  const why = host ? whyNot() : '';
+  const why = host ? whyNot() : '', rq = rdOf(L);
   const sc = ui.scrollTop; ui.innerHTML = `<main class="lobby"><header>${LOGO}<div class="who">${badge(ME.xp)}<b>${esc(me.name || '')}</b><span class="gold">경험치 ${ME.xp}</span><button type="button" class="s" data-snd>${SND.S.bgm && SND.S.vol > 0 ? '소리' : '음악 꺼짐'}</button><button type="button" class="s" data-help>게임 방법</button><button type="button" class="s" data-out>나가기</button></div></header>
   <section class="tin room">${host && !L.solo ? `<div class="rib">대기실</div><div class="inv"><div class="qr" id="qr"></div><div><span>방 코드</span><strong>${esc(L.code)}</strong><button type="button" class="s" data-copy="${esc(url)}">초대 링크 복사</button></div></div>` : L.solo ? '<div class="rib">혼자 연습</div>' : `<div class="rib">방 ${esc(P.code)}</div>`}
     ${ffa ? `<div class="teams one"><div class="team"><h3>개인전 <small>${inG.length}명</small></h3><ul>${inG.map(row).join('') || '<li class="none">비어 있어요</li>'}</ul></div></div>` : `<div class="teams">${col(0)}${col(1)}</div>`}
     ${spect.length ? `<p class="hint">관전: ${spect.map(p => esc(p.name)).join(', ')}</p>` : ''}
     <div class="acts">${!L.solo ? `<button type="button" class="s" data-play="${me.play ? 0 : 1}">${me.play ? '관전만 할래요' : '나도 탱크 타기'}</button>` : ''}${host ? '<button type="button" class="s" data-bot>봇 추가</button><button type="button" class="s" data-mix>팀 섞기</button>' : ''}</div>
-    ${host ? `<div class="set"><h3>${ki('sword')}게임 방식</h3>${seg('mode', Object.entries(MODES).map(([k, v]) => [k, v[0]]))}<p class="hint">${MODES[c.mode][1]}</p><h3>${ki('flag')}맵</h3>${seg('map', [['rand', '랜덤'], ...Object.entries(MAPS).map(([k, v]) => [k, v.n])])}<h3>${ki('size')}맵 크기</h3>${seg('size', [['auto', '자동'], ...Object.entries(SIZES).map(([k, v]) => [k, v[0]])])}<p class="hint">${c.size === 'auto' ? `탱크 수에 맞춰 정해져요. 지금 ${inG.length}대라서 <b>${SIZES[autoSize(inG.length)][0]}</b>` : '탱크 수와 상관없이 이 크기로 해요'}</p><h3>${ki('time')}차례 시간</h3>${seg('time', [[15, '15초'], [20, '20초'], [30, '30초'], [45, '45초']])}<h3>${ki('aim')}조준 도우미</h3>${seg('guide', [[0, '없음'], [1, '방향만'], [2, '궤적까지']])}<h3>${ki('sd')}서든데스</h3>${seg('sd', [['auto', SDD.from + '대부터'], ['on', '항상'], ['off', '끄기']])}<p class="hint">한 대당 ${SDD.round}번쯤 쏘면(늦어도 ${SDD.last}번째 차례 뒤) 시작돼요. 물이 턴마다 차오르고 1번 무기가 점점 세져요</p><h3>${ki('bot')}봇 실력</h3>${seg('lvl', LVN.map((n, i) => [i, n]))}<h3>${ki('wx')}날씨 · 아이템</h3><div class="two2">${seg('wx', [[true, '날씨 켜기'], [false, '끄기']])}${seg('items', [[true, '아이템 켜기'], [false, '끄기']])}</div></div><div class="startbar"><button type="button" class="go" data-start ${why ? 'aria-disabled="true"' : ''}>${ki('sword')}포격 시작</button>${why ? `<p class="hint">${why}</p>` : ''}</div>`
-      : `<div class="set"><p class="hint"><b>${MODES[c.mode][0]}</b> ${MODES[c.mode][1]}</p><p class="hint">맵 ${c.map === 'rand' ? '랜덤' : MAPS[c.map].n} · 크기 ${SIZES[sizeOf(c.size, inG.length)][0]} · 차례 ${c.time}초 · 날씨 ${c.wx ? '켜짐' : '꺼짐'} · 아이템 ${c.items ? '켜짐' : '꺼짐'} · 서든데스 ${sdOn(c, inG.length) ? '켜짐' : '꺼짐'}</p><p class="wait">${busy ? '지금 게임이 진행 중이에요' : '진행자가 시작하면 바로 시작돼요'}</p></div>`}</section>
+    ${host ? `<div class="set"><h3>${ki('sword')}게임 방식</h3>${seg('mode', Object.entries(MODES).map(([k, v]) => [k, v[0]]))}<p class="hint">${MODES[c.mode][1]}</p><h3>${ki('flag')}맵</h3>${seg('map', [['rand', '랜덤'], ...Object.entries(MAPS).map(([k, v]) => [k, v.n])])}<h3>${ki('size')}맵 크기</h3>${seg('size', [['auto', '자동'], ...Object.entries(SIZES).map(([k, v]) => [k, v[0]])])}<p class="hint">${c.size === 'auto' ? `탱크 수에 맞춰 정해져요. 지금 ${inG.length}대라서 <b>${SIZES[autoSize(inG.length)][0]}</b>` : '탱크 수와 상관없이 이 크기로 해요'}</p><h3>${ki('time')}차례 시간</h3>${seg('time', [[15, '15초'], [20, '20초'], [30, '30초'], [45, '45초']])}<h3>${ki('aim')}조준 도우미</h3>${seg('guide', [[0, '없음'], [1, '방향만'], [2, '궤적까지']])}<h3>${ki('sd')}서든데스</h3>${seg('sd', [['auto', SDD.from + '대부터'], ['on', '항상'], ['off', '끄기']])}<p class="hint">한 대당 ${SDD.round}번쯤 쏘면(늦어도 ${SDD.last}번째 차례 뒤) 시작돼요. 물이 턴마다 차오르고 1번 무기가 점점 세져요</p><h3>${ki('bot')}봇 실력</h3>${seg('lvl', LVN.map((n, i) => [i, n]))}<h3>${ki('wx')}날씨 · 아이템</h3><div class="two2">${seg('wx', [[true, '날씨 켜기'], [false, '끄기']])}${seg('items', [[true, '아이템 켜기'], [false, '끄기']])}</div></div><div class="startbar"><button type="button" class="go" data-start ${why ? 'aria-disabled="true"' : ''}>${ki('sword')}${rq.all ? '포격 시작' : `준비 ${rq.k}/${rq.n}`}</button>${why ? `<p class="hint">${esc(why)}</p>` : ''}</div>`
+      : `<div class="set"><p class="hint"><b>${MODES[c.mode][0]}</b> ${MODES[c.mode][1]}</p><p class="hint">맵 ${c.map === 'rand' ? '랜덤' : MAPS[c.map].n} · 크기 ${SIZES[sizeOf(c.size, inG.length)][0]} · 차례 ${c.time}초 · 날씨 ${c.wx ? '켜짐' : '꺼짐'} · 아이템 ${c.items ? '켜짐' : '꺼짐'} · 서든데스 ${sdOn(c, inG.length) ? '켜짐' : '꺼짐'}</p>${busy || !me.play ? `<p class="wait">${busy ? '지금 게임이 진행 중이에요' : '모두 준비하면 진행자가 시작해요'}</p>` : ''}</div>${busy || !me.play ? '' : `<div class="startbar">${rdBtn(L)}</div>`}`}</section>
   <section class="tin hangar"><div class="rib">격납고</div><nav class="tabs">${[['tank', '탱크'], ['item', '아이템']].map(([k, n]) => `<button type="button" data-tab="${k}" class="${tab === k ? 'on' : ''}">${ki(k === 'tank' ? 'tower' : 'pouch')}${n}</button>`).join('')}</nav>${hang}</section><p class="kcred">작은 아이콘: Kenney (CC0)</p></main>`;
   ui.scrollTop = sc; paintTk(ui); ui.querySelectorAll('[data-wp]').forEach(c => { const [k, i] = c.dataset.wp.split(':'); paintShot(c, TK[k].s[+i]); }); if ($('qr')) makeQR($('qr'), url);
 }
@@ -2062,7 +2075,7 @@ ui.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || C.screen !== 'lobby') return; const d = b.dataset; SND.sfx('tick');
   if (d.tank){ prof(pickN === 2 && C.lob.cfg.mode === 'tag' ? { tank2: d.tank } : { tank: d.tank }); screenLobby(); } else if (d.pn){ pickN = +d.pn; screenLobby(); } else if (d.tab){ tab = d.tab; screenLobby(); }
   else if (d.add){ if (ME.items.reduce((s, k) => s + ITEMS[k].sl, 0) + ITEMS[d.add].sl > SLOTS) return toast('가방이 꽉 찼어요. 위에서 하나 빼고 담아 주세요'); prof({ items: okItems(ME.items.concat(d.add)) }); screenLobby(); } else if (d.rm){ prof({ items: ME.items.filter((_, i) => i !== +d.rm) }); screenLobby(); }
-  else if (d.myteam) C.send({ t: 'set', team: +d.myteam }); else if (d.play) C.send({ t: 'set', play: d.play === '1' }); else if ('snd' in d) sndMenu(); else if ('help' in d) helpMenu(); else if ('out' in d) leave();
+  else if (d.ready) C.send({ t: 'ready', v: d.ready === '1' }); else if (d.myteam) C.send({ t: 'set', team: +d.myteam }); else if (d.play) C.send({ t: 'set', play: d.play === '1' }); else if ('snd' in d) sndMenu(); else if ('help' in d) helpMenu(); else if ('out' in d) leave();
   else if (d.copy) navigator.clipboard ? navigator.clipboard.writeText(d.copy).then(() => toast('링크를 복사했어요'), () => prompt('아래 링크를 복사하세요', d.copy)) : prompt('아래 링크를 복사하세요', d.copy);
   else if (!C.host) return; else if (d.c){ H.cfg[d.c] = JSON.parse(d.v); lob(); } else if (d.kick){ const p = hp(+d.kick); if (p && (p.bot || confirm(p.name + '님을 내보낼까요?'))) kick(p.id); } else if (d.tm){ const p = hp(+d.tm); if (p){ p.team ^= 1; lob(); } } else if ('bot' in d){ addBot(); lob(); } else if ('mix' in d){ shuffle(H.ps.filter(p => p.play)).forEach((p, i) => p.team = i & 1); lob(); } else if ('start' in d) hostStart();
 });
@@ -2072,9 +2085,9 @@ function screenGame(){ setS('game'); ui.innerHTML = ''; $('res').hidden = true; 
 /* 결과 */
 let paid = ''; function reward(d){ const r = d.rows.find(q => q.pid === C.me), key = C.lob.code + ':' + d.n; if (!r || paid === key || store.get('pog_paid') === key && !H.solo) return; paid = key; store.set('pog_paid', key); const a = rankOf(ME.xp); ME.xp += r.gold; saveMe(); d.up = rankOf(ME.xp) > a; if (!C.host || H.solo) prof({}); else prof({}); }
 function showResult(d){
-  const r = $('res'), me = d.rows.find(q => q.pid === C.me), win = d.win === 'draw' ? '무승부' : d.mode === 'ffa' ? (d.rows[0].name + ' 승리!') : TEAMN[d.win] + ' 승리!', mvp = d.rows.slice().sort((a, b) => b.dmg - a.dmg)[0]; if (!r.hidden && r.dataset.n === String(d.n)) return; r.dataset.n = d.n;
-  r.innerHTML = `<div class="tin ${d.rows.length > 8 ? 'many' : ''}"><h2 style="${d.mode !== 'ffa' && d.win !== 'draw' ? 'color:' + ['#c9341b', '#1f69c4'][d.win] : ''}">${esc(win)}</h2><ol>${d.rows.map(q => `<li class="${q.win ? 'w' : ''} ${q.pid === C.me ? 'me' : ''}">${tcv(q.tank, 'mini')}<b>${esc(q.name)}${q === mvp && mvp.dmg > 0 ? '<em class="rk r5">포격왕</em>' : ''}</b><span>피해 ${q.dmg}</span><span>격파 ${q.kills}</span></li>`).join('')}</ol>${me ? `<p class="earn">경험치 +${me.gold}${d.up ? ` · 계급 상승! 이제 <b>${RANKS[rankOf(ME.xp)][1]}</b>` : ''}</p>` : ''}${C.host ? '<div class="two2"><button type="button" class="go" id="r-re">한 판 더</button><button type="button" class="s" id="r-lb">대기실로</button></div>' : '<p class="hint">진행자가 다음 판을 준비하고 있어요</p>'}</div>`;
-  r.hidden = false; paintTk(r); $('con').hidden = true; $('sky').hidden = true; R.size(); SND.sfx(me && !me.win ? 'lose' : 'fanfare'); if (C.host){ $('r-re').onclick = () => { H.G = null; if (whyNot()) toLobby(); else hostStart(); }; $('r-lb').onclick = toLobby; }
+  const r = $('res'), me = d.rows.find(q => q.pid === C.me), win = d.win === 'draw' ? '무승부' : d.mode === 'ffa' ? (d.rows[0].name + ' 승리!') : TEAMN[d.win] + ' 승리!', mvp = d.rows.slice().sort((a, b) => b.dmg - a.dmg)[0]; if (!r.hidden && r.dataset.n === String(d.n)) return resFoot(); r.dataset.n = d.n;
+  r.innerHTML = `<div class="tin ${d.rows.length > 8 ? 'many' : ''}"><h2 style="${d.mode !== 'ffa' && d.win !== 'draw' ? 'color:' + ['#c9341b', '#1f69c4'][d.win] : ''}">${esc(win)}</h2><ol>${d.rows.map(q => `<li class="${q.win ? 'w' : ''} ${q.pid === C.me ? 'me' : ''}">${tcv(q.tank, 'mini')}<b>${esc(q.name)}${q === mvp && mvp.dmg > 0 ? '<em class="rk r5">포격왕</em>' : ''}</b><span>피해 ${q.dmg}</span><span>격파 ${q.kills}</span></li>`).join('')}</ol>${me ? `<p class="earn">경험치 +${me.gold}${d.up ? ` · 계급 상승! 이제 <b>${RANKS[rankOf(ME.xp)][1]}</b>` : ''}</p>` : ''}<div id="r-ft"></div></div>`; resFoot();
+  r.hidden = false; paintTk(r); $('con').hidden = true; $('sky').hidden = true; R.size(); SND.sfx(me && !me.win ? 'lose' : 'fanfare');
 }
 /* 팝업: 소리, 방법 */
 function pop(h){ const p = $('pop'); p.hidden = !h; p.innerHTML = h ? `<div class="tin">${h}<button type="button" class="go" data-x>닫기</button></div>` : ''; }

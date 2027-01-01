@@ -56,7 +56,7 @@ input{border:2px solid #cdd5dc;border-radius:14px;min-height:46px;padding:0 14px
 <tr><td>던지기</td><td>E</td><td>G</td><td>. (마침표)</td><td>X</td></tr>
 <tr><td>대시</td><td>스페이스</td><td>H</td><td>/</td><td>B</td></tr>
 <tr><td>셰프 교대</td><td>R (혼자일 때)</td><td></td><td></td><td>LB</td></tr></table>
-<ul><li>던지기는 재료를 들고 있을 때만 돼요. 그때 던지기 키를 누르고 있으면 조준, 떼면 던져요. 썰지 않은 재료도 던질 수 있어요.</li><li>나간 접시는 더러워져서 돌아와요. 싱크대에 넣고 썰기 키로 씻으세요.</li><li>왼쪽 주문부터 차례로 내면 팁이 최대 4배까지 올라가요.</li><li>다 익은 음식은 8초쯤 지나면 타고, 7초쯤 더 지나면 불이 나서 옆 칸으로 번져요. 탄 음식은 쓰레기통에 버리세요. 소화기를 들고 썰기 키를 누르고 계세요.</li><li>숫자 1~4로 말풍선을 띄울 수 있어요.</li></ul><button class="pri" id="hx">알겠어요</button></div></div>
+<ul><li>던지기는 재료를 들고 있을 때만 돼요. 그때 던지기 키를 누르고 있으면 조준, 떼면 던져요. 썰지 않은 재료도 던질 수 있어요.</li><li>나간 접시는 더러워져서 돌아와요. 싱크대에 넣고 썰기 키로 씻으세요.</li><li>왼쪽 주문부터 차례로 내면 팁이 최대 4배까지 올라가요.</li><li>다 익은 음식은 8초쯤 지나면 타고, 7초쯤 더 지나면 불이 나서 옆 칸으로 번져요. 탄 음식은 쓰레기통에 버리세요. 소화기를 들고 썰기 키를 누르고 계세요.</li><li>숫자 1~4로 말풍선을 띄울 수 있어요. 온라인 방에서는 Enter로 채팅해요.</li></ul><button class="pri" id="hx">알겠어요</button></div></div>
 
 <style>
 #s-lobby{background:rgba(27,36,48,.5);padding:16px clamp(12px,3vw,40px) 24px}
@@ -72,14 +72,16 @@ input{border:2px solid #cdd5dc;border-radius:14px;min-height:46px;padding:0 14px
 .lv i,#goal i{font-style:normal;color:#c5ccd2;font-size:20px;line-height:1}.lv i.on{color:#ff9a00}.lv.on i:not(.on){color:#d9a520}.lv.on i.on{color:var(--red)}
 #lvinfo{background:#fff;border-radius:18px;padding:14px 18px;margin-top:12px}#lvinfo h2{margin:0;font-size:24px;font-weight:400}#lvinfo p{margin:2px 0}.goal{color:var(--grn)}
 .recs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rec{display:flex;align-items:center;gap:8px;background:#eef2f4;border-radius:14px;padding:6px 12px 6px 6px}.rec .big{width:56px;height:56px}.rec b{font-weight:400;font-size:16px}.ings{display:flex;gap:4px}.ings span{display:grid;justify-items:center;align-content:start}.ings img{width:30px;height:30px;background:#fff;border-radius:50%}.ings em{font-style:normal;font-size:13px;line-height:1.15;color:#55606c}.ings em.h{color:var(--red)}
-#go{width:100%;min-height:58px;font-size:24px;margin-top:12px;position:sticky;bottom:0;box-shadow:0 4px 0 #a22918,0 0 0 6px rgba(27,36,48,.35)}#go:disabled{opacity:1;background:#8d97a1;box-shadow:none}
-@media(max-width:820px){.lw{grid-template-columns:minmax(0,1fr)}#slots{grid-template-columns:1fr 1fr}.slot{height:60px;padding:4px 8px}.slot img{width:42px;height:42px}#levels{grid-template-columns:1fr 1fr}#worlds{grid-template-columns:repeat(3,minmax(0,1fr))}#worlds span{display:none}#worlds button{min-height:44px}.lt h1{font-size:24px;flex-basis:100%}}
-@media(max-height:520px){.lt h1{display:none}.lt{justify-content:flex-end}.lt #back{margin-right:auto}#worlds span,.tg{display:none}#worlds button{min-height:38px}#worlds b{font-size:15px}.lw{gap:10px;grid-template-columns:190px minmax(0,1fr)}.slot{height:50px;padding:3px 8px}.slot img{width:38px;height:38px}.slot b{font-size:16px}.lv .nm{font-size:14px;padding:3px 6px 0}.lv .st{padding:0 6px 4px;font-size:13px}#go{min-height:46px;font-size:20px}#s-lobby{padding-top:8px}}
+#lwb{display:grid;gap:12px;margin-top:12px}#lwb.on{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto 1fr}#lwb.on #chatbox{grid-column:2;grid-row:1/3;align-self:start;height:304px}#lwb #lvinfo{margin-top:0}#guide,#chatbox{background:#fff;border-radius:18px;padding:12px 18px}#lwb h3,#brief h3{margin:0 0 6px;font-size:18px;font-weight:400;color:var(--grn)}.flow{display:flex;flex-wrap:wrap;gap:4px 6px;margin-bottom:0}.flow span{display:flex;align-items:center;gap:4px;font-size:15px;background:#eef2f4;border-radius:12px;padding:2px 10px 2px 4px}.flow img{width:34px;height:34px}.kcs{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px 26px}.kc{display:grid;gap:5px;align-content:start;flex:1 1 220px}.kcs:has(.kc:only-child) .kc{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.kc b{font-weight:400;color:var(--red)}.kc p{margin:0;display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.25}kbd{font:inherit;font-size:15px;background:var(--ink);color:#fff;border-radius:8px;padding:3px 9px;white-space:nowrap}.tipz{margin:10px 0 0;font-size:15px;color:#55606c}
+#chatbox{display:flex;flex-direction:column;background:#1b2430;color:#fff}.ch{display:flex;justify-content:space-between;align-items:center}.ch h3{color:#fff!important;margin:0!important}.ch button{min-height:32px;padding:0 10px;font-size:14px;color:var(--ink);box-shadow:none}#clog{flex:1 1 0;min-height:0;overflow-y:auto;margin:6px 0;font-size:15px;line-height:1.4;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}#clog b,#glog b{font-weight:400}.sys{color:#a9b6c2}#cform{display:flex;gap:6px}#cform input{color:var(--ink);font-size:16px}#cform button{flex:none;padding:0 12px;white-space:nowrap}
+#go{width:100%;min-height:58px;font-size:24px;margin-top:12px;position:sticky;bottom:0;box-shadow:0 4px 0 #a22918,0 0 0 6px rgba(27,36,48,.35)}#go:disabled{position:static;opacity:1;background:#8d97a1;box-shadow:none}
+@media(max-width:820px){.lw{grid-template-columns:minmax(0,1fr)}#slots{grid-template-columns:1fr 1fr}.slot{height:60px;padding:4px 8px}.slot img{width:42px;height:42px}#lwb.on{grid-template-columns:minmax(0,1fr);grid-template-rows:none}#lwb.on #chatbox{grid-column:1;grid-row:1;height:220px}#levels{grid-template-columns:1fr 1fr}#worlds{grid-template-columns:repeat(3,minmax(0,1fr))}#worlds span{display:none}#worlds button{min-height:44px}.lt h1{font-size:24px;flex-basis:100%}}
+@media(max-height:520px){.lt h1{display:none}.lt{justify-content:flex-end}.lt #back{margin-right:auto}#worlds span,.tg{display:none}#worlds button{min-height:38px}#worlds b{font-size:15px}.lw{gap:10px;grid-template-columns:190px minmax(0,1fr)}.slot{height:50px;padding:3px 8px}.slot img{width:38px;height:38px}.slot b{font-size:16px}.lv .nm{font-size:14px;padding:3px 6px 0}.lv .st{padding:0 6px 4px;font-size:13px}#go{min-height:46px;font-size:20px;position:static}#lwb.on #chatbox{height:210px}#s-lobby{padding-top:8px}}
 </style>
 <div class="scr" id="s-lobby" hidden><div class="lw">
   <div class="lt"><button id="back">나가기</button><h1>오늘은 어디서 영업할까요?</h1><span id="total"></span><button id="all">전부 열기</button><div id="roombox"><span>방 코드</span><span id="roomcode"></span><button id="copy">링크 복사</button></div><button data-mode="story" class="on">스테이지</button><button data-mode="endless">무한 영업</button></div>
   <div class="sl"><div id="slots"></div><button id="kb2">키보드 2P 추가</button><p id="slotnote"></p><div id="qr" hidden><div id="qrimg"></div><span>휴대폰으로 찍으면<br>바로 들어와요</span></div></div>
-  <div><div id="worlds"></div><div id="levels"></div><div id="lvinfo"></div><button class="pri" id="go">영업 시작</button></div>
+  <div><div id="worlds"></div><div id="levels"></div><div id="lwb"><div id="lvinfo"></div><div id="guide"></div><div id="chatbox" hidden><div class="ch"><h3>채팅</h3><button id="chatoff">채팅 끄기</button></div><div id="clog" role="log" aria-live="polite"></div><form id="cform"><input id="cin" maxlength="60" autocomplete="off" aria-label="채팅 메시지"><button class="grn">보내기</button></form></div></div><button class="pri" id="go">영업 시작</button></div>
 </div></div>
 
 <style>
@@ -94,7 +96,8 @@ input{border:2px solid #cdd5dc;border-radius:14px;min-height:46px;padding:0 14px
 #pbtn{position:absolute;right:12px;top:10px;min-height:44px;padding:0 16px}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(64px,14vw,150px);color:#fff;-webkit-text-stroke:14px var(--ink);paint-order:stroke fill}#count.pop{animation:pop .35s cubic-bezier(.2,1.7,.5,1)}@keyframes pop{from{transform:scale(.3);opacity:0}}
 #warn{position:absolute;left:50%;top:24%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:24px;border-radius:30px;padding:8px 26px;animation:beat .3s infinite alternate;white-space:nowrap}
-#brief{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:24px;padding:18px 24px;text-align:center;box-shadow:0 8px 0 rgba(27,36,48,.3);width:max-content;max-width:94vw}#brief h2{margin:0;font-size:34px;font-weight:400;color:var(--red)}#brief p{margin:4px 0}#brief .recs{justify-content:center}
+#brief{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:24px;padding:18px 24px;text-align:center;box-shadow:0 8px 0 rgba(27,36,48,.3);width:max-content;max-width:min(94vw,900px);max-height:88vh;overflow:auto;pointer-events:auto;z-index:3}#brief h3{margin-top:8px}#skip{margin-top:12px;min-height:54px;font-size:21px;position:sticky;bottom:0}#skip small{opacity:.8;font-size:15px}.wt{color:var(--grn)}#brief h2{margin:0;font-size:34px;font-weight:400;color:var(--red)}#brief p{margin:4px 0}#brief .recs{justify-content:center}
+#chat{position:absolute;left:14px;bottom:128px;width:min(330px,44vw);z-index:4}#glog{display:grid;gap:3px;justify-items:start}#glog div{background:rgba(27,36,48,.78);color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;line-height:1.4;max-width:100%;overflow-wrap:anywhere}#gform{display:none;margin-top:5px;pointer-events:auto}#chat.open #gform{display:block}#chat.open #cbtn{display:none}#cbtn{min-height:34px;padding:0 12px;font-size:15px;margin-top:5px;box-shadow:none;opacity:.85}#cbtn small{color:#55606c;font-size:13px}.touch #chat{left:auto;right:92px;top:10px;bottom:auto;width:min(260px,40vw);display:flex;flex-direction:column-reverse;align-items:flex-end;justify-content:flex-end}.touch #chat[hidden]{display:none}.touch #cbtn{margin:0 0 5px;min-height:44px}.touch #cbtn small{display:none}.touch #gform{width:100%;margin:0 0 5px}.touch #boss{right:170px}
 #touch{display:none}.touch #touch{display:block}.touch [data-s=play] #touch{display:block}
 #stick{position:absolute;left:0;bottom:0;width:46%;height:64%;touch-action:none}#base{position:absolute;left:26px;bottom:88px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.7)}#nub{position:absolute;inset:31px;border-radius:50%;background:#fff}
 .tb{position:absolute;right:8px;bottom:62px;width:178px;height:160px}.tb button{position:absolute;border-radius:50%;padding:0;width:72px;height:72px;touch-action:none;font-size:16px;line-height:1.1;opacity:.72;box-shadow:0 4px 0 rgba(27,36,48,.4)}.tb .on{transform:scale(.92)}
@@ -106,6 +109,7 @@ input{border:2px solid #cdd5dc;border-radius:14px;min-height:46px;padding:0 14px
   <div id="tickets"></div><div id="boss" hidden><div><span id="bossn"></span><span id="bosst"></span></div><p><i id="bossf"></i></p></div><button id="pbtn">메뉴</button>
   <div id="sb"><div id="combo"></div><div id="score">0</div><div id="goal"></div></div><div id="clock"><div id="time">0:00</div></div>
   <div id="warn" hidden></div><div id="brief" hidden></div><div id="count"></div>
+  <div id="chat" hidden><div id="glog"></div><form id="gform"><input id="gin" maxlength="60" autocomplete="off" aria-label="채팅 메시지" enterkeyhint="send"></form><button id="cbtn">채팅<small> Enter</small></button></div>
   <div id="rot">휴대폰을 가로로 눕히면 훨씬 크게 보여요</div>
   <div id="touch"><div id="stick"><div id="base"><div id="nub"></div></div></div><div class="tb"><button class="grn" data-tb="act" style="left:0;top:70px">썰기<br>던지기</button><button class="pri" data-tb="pick" style="right:0;top:82px;width:80px;height:78px">집기</button><button data-tb="dash" style="right:4px;top:0;background:var(--yel)">대시</button><button id="tswap" data-tb="swap" style="left:28px;top:0;width:60px;height:60px;font-size:15px">교대</button></div></div>
 </div>
@@ -538,7 +542,7 @@ const SIM = (() => {
   // ---------- 한 스텝 ----------
   // inputs[chefIndex] = {x,y, pick(눌린 순간), act(눌린 순간), actH(누르는 중), dash, em}
   function step(S, inputs, dt) {
-    if (S.over) return; if (S.wait > 0) { S.wait -= dt; return; } const G = geo(S.li), L = G.L; const off0 = G.off(S.t);
+    if (S.over || S.brief) return; if (S.wait > 0) { S.wait -= dt; return; } const G = geo(S.li), L = G.L; const off0 = G.off(S.t);
     const push = S.chefs.slice(); Object.defineProperty(push, 'push', { value: true });
     for (const ch of S.chefs) {
       const inp = inputs[ch.id] || {};
@@ -888,7 +892,7 @@ class View {
     this.hemi = new THREE.HemisphereLight('#fff', '#999', 1.5); this.sun = new THREE.DirectionalLight('#fff', 2.1);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .02;
     this.scene.add(this.hemi, this.sun, this.sun.target);
-    this.ents = new Map(); this.chefs = []; this.M = {}; this.lastEv = 0; this.time = 0; this.pops = []; this.li = -1; this.shake = 0; this.icons = {};
+    this.ents = new Map(); this.chefs = []; this.M = {}; this.lastEv = 0; this.time = 0; this.pops = []; this.li = -1; this.shake = 0; this.icons = {}; this.says = {};
     this.initFx();
   }
   async load(progress) {
@@ -1066,6 +1070,7 @@ class View {
 
   // ---------- 스테이지 제작 ----------
   build(li) {
+    this.says = {};
     if (this.world) { this.scene.remove(this.world); this.world.traverse(o => { if (o.isMesh && o.material !== this.mat && !o.userData.keep) o.geometry.dispose(); }); }
     for (const e of this.ents.values()) this.scene.remove(e.obj); this.ents.clear(); for (const c of this.chefs) this.scene.remove(c.root); this.chefs = [];
     for (const p of this.parts) p.visible = false;
@@ -1286,7 +1291,8 @@ class View {
       if (s.dead > 0) { const [px, py] = this.pt(s.x, .3, s.y); x.font = `${u * .6}px Jua,sans-serif`; x.lineWidth = 6; x.strokeStyle = '#1b2430'; x.fillStyle = '#fff'; const n = Math.ceil(s.dead); x.strokeText(n, px, py); x.fillText(n, px, py); return; }
       const [px, py] = this.pt(c.x, 1.72, c.y); if (s.hold && s.hold.k === 'plate' && s.hold.c.length) ics(px, py - u * .35, toks(s.hold.c)); else if (s.hold && s.hold.c && SIM.isV(s.hold)) vessel(s.hold, px, py - u * .35);
       if (names && s.name) { const fs = Math.max(11, u * .26); x.font = `${fs}px Jua,sans-serif`; const w = x.measureText(s.name).width + 12, [nx, ny] = this.pt(c.x, 0, c.y + .62); x.fillStyle = PCOL[i]; x.beginPath(); x.roundRect(nx - w / 2, ny - fs * .7, w, fs * 1.4, fs); x.fill(); x.fillStyle = '#fff'; x.fillText(s.name, nx, ny + 1); }
-      if (s.et > 0) { const t = ['', '빨리빨리!', '접시 주세요!', '던져!', '최고!'][s.em], fs = Math.max(13, u * .36); x.font = `${fs}px Jua,sans-serif`; const w = x.measureText(t).width + fs; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(px - w / 2, py - fs * 2, w, fs * 1.6, fs * .6); x.fill(); x.beginPath(); x.moveTo(px - 6, py - fs * .45); x.lineTo(px + 6, py - fs * .45); x.lineTo(px, py); x.fill(); x.fillStyle = '#1b2430'; x.fillText(t, px, py - fs * 1.15); }
+      const sy = this.says[i]; if (sy && names) { sy.t -= dt; if (sy.t <= 0) delete this.says[i]; const fs = Math.max(13, u * .3); x.font = `${fs}px Jua,sans-serif`; const ls = []; let l = ''; for (const ch of sy.x) { if (x.measureText(l + ch).width > fs * 11) { ls.push(l); l = ''; } l += ch; } ls.push(l); if (ls.length > 2) { ls.length = 2; ls[1] = ls[1].slice(0, -1) + '…'; } const w = Math.max(...ls.map(q => x.measureText(q).width)) + fs * 1.2, h = ls.length * fs * 1.25 + fs * .6, q = Math.max(w / 2 + 4, Math.min(innerWidth - w / 2 - 4, px)), b = py - fs * .5; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(q - w / 2, b - h, w, h, fs * .6); x.fill(); x.beginPath(); x.moveTo(px - 6, b - 1); x.lineTo(px + 6, b - 1); x.lineTo(px, b + 7); x.fill(); x.fillStyle = '#1b2430'; ls.forEach((v, n) => x.fillText(v, q, b - h + fs * .95 + n * fs * 1.25)); }
+      else if (s.et > 0) { const t = ['', '빨리빨리!', '접시 주세요!', '던져!', '최고!'][s.em], fs = Math.max(13, u * .36); x.font = `${fs}px Jua,sans-serif`; const w = x.measureText(t).width + fs; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(px - w / 2, py - fs * 2, w, fs * 1.6, fs * .6); x.fill(); x.beginPath(); x.moveTo(px - 6, py - fs * .45); x.lineTo(px + 6, py - fs * .45); x.lineTo(px, py); x.fill(); x.fillStyle = '#1b2430'; x.fillText(t, px, py - fs * 1.15); }
     });
     this.pops = this.pops.filter(p => { p.t += dt; const [px, py] = this.pt(p.x, 1.2 + p.t * .7, p.y), f = Math.min(1, (1.6 - p.t) * 2), fs = (p.sm ? .45 : .7) * u * Math.min(1, .5 + p.t * 5); x.globalAlpha = Math.max(0, f); x.font = `${fs}px Jua,sans-serif`; x.lineWidth = fs * .22; x.strokeStyle = '#1b2430'; x.fillStyle = p.c; const q = Math.max(fs * 3, Math.min(innerWidth - fs * 3, px)); x.strokeText(p.s, q, py); x.fillText(p.s, q, py); if (p.sub) { x.font = `${fs * .55}px Jua,sans-serif`; x.strokeText(p.sub, q, py + fs * .8); x.fillStyle = '#fff'; x.fillText(p.sub, q, py + fs * .8); } x.globalAlpha = 1; return p.t < 1.6; });
   }
@@ -1388,6 +1394,8 @@ addEventListener('keydown', e => {
   if (e.repeat) return; keys[e.code] = 1; AUDIO.init();
   if (e.code === 'Escape' && screen === 'play') return togglePause();
   if (screen !== 'play') return;
+  if (e.code === 'Enter' && online()) return openChat();
+  if (S && S.brief) { if (['Space', 'Enter', 'KeyQ', 'KeyF'].includes(e.code)) skipBrief(); return; }
   const two = twoKeys(), hit = (m, d) => { for (const k of ['pick', 'act', 'cut', 'thr', 'dash', 'swap']) if (m[k] && m[k].includes(e.code)) dev(d)[k]++; };
   if (two) { hit(K1, 'kb1'); hit(K2, 'kb2'); } else hit(KA, 'kb1');
   const n = +e.code.replace('Digit', ''); if (n >= 1 && n <= 4) dev('kb1').em = n;
@@ -1405,6 +1413,7 @@ function pollDevices() {
     if (screen === 'lobby' && isHost() && !slots.some(s => s.dev === id) && (ed(0) || ed(9))) addLocal(id);
     const own = slots.some(s => s.dev === id), o = dev(own ? id : 'kb1'), dz = v => Math.abs(v) < .22 ? 0 : v; let x = dz(g.axes[0] || 0) || (b(15) ? 1 : 0) - (b(14) ? 1 : 0), y = dz(g.axes[1] || 0) || (b(13) ? 1 : 0) - (b(12) ? 1 : 0);
     if (own || x || y) { o.x = x; o.y = y; } if (own) o.actH = b(2); else o.actH = o.actH || b(2);
+    if (S && S.brief && screen === 'play' && (ed(0) || ed(9))) { skipBrief(); for (let i = 0; i < 16; i++) p[i] = b(i); continue; }
     if (ed(0)) o.pick++; if (ed(2)) o.act++; if (ed(1)) o.dash++; if (ed(4) || ed(5)) o.swap++; if (ed(3)) o.em = 1 + Math.random() * 4 | 0; if (ed(9) && screen === 'play') togglePause();
     for (let i = 0; i < 16; i++) p[i] = b(i);
   }
@@ -1424,7 +1433,7 @@ const myName = () => store.d.name || '셰프';
 function startAttract() { attract = true; const i = [0, 5, 11, 15, 20, 26][Math.random() * 6 | 0]; S = SIM.create(i, [0, 1, 2, 3].map(k => ({ bot: 1, skin: k })), { np: 3 }); mems = {}; view.lastEv = 0; AUDIO.music(false); }
 // 로비(index.html)가 넘겨준 이름·방 코드. 다른 게임들과 같은 방식: sessionStorage의 kitchen_name / kitchen_room
 const sess = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { } } };
-function home() { sess.set('kitchen_room', null); if (NET.role) NET.close(); slots = []; room = null; S = null; startAttract(); show('home'); drawHome(); }
+function home() { sess.set('kitchen_room', null); chat = []; if (NET.role) NET.close(); slots = []; room = null; S = null; startAttract(); show('home'); drawHome(); }
 function drawHome() {
   $('#name').value = store.d.name; $('#skins').innerHTML = SKINS.map((s, i) => `<button class="skin${store.d.skin === i ? ' on' : ''}" data-i="${i}" aria-label="${s[1]}"><img src="${view.icons['chef' + i]}" alt=""><span>${s[1]}</span></button>`).join('');
   $('#netmsg').textContent = NET.blocked ? '이 미리보기 창에서는 온라인 방이 막혀 있어요. 파일을 GitHub Pages에 올리면 바로 열립니다.' : '방 코드만 알려주면 최대 4명이 함께 요리해요.'; $('#mk').disabled = $('#join').disabled = NET.blocked;
@@ -1445,23 +1454,27 @@ $('#mk').onclick = async () => {
       join(c) { c.on('close', () => { }); },
       data(c, d) {
         if (!d || typeof d !== 'object') return;
-        if (d.t === 'hi') { if (slots.length >= 4) { const ai = slots.findIndex(s => s.type === 'ai'); if (ai < 0) { c.send({ t: 'full' }); return; } slots.splice(ai, 1); } slots.push({ type: 'net', cid: c.connectionId, name: String(d.name || '손님').slice(0, 8), skin: freeSkin(d.skin | 0), inp: {}, seen: {} }); AUDIO.fx('spawn'); const me = slots[slots.length - 1]; if (S && !attract && !S.over) { const ch = S.chefs.find(h => h.left && h.name === me.name); if (ch) { ch.own = me.cid; ch.bot = false; ch.left = 0; ch.work = -1; } } toast(me.name + ' 입장!'); drawLobby(); syncRoom(); }
+        if (d.t === 'hi' && !slots.some(s => s.cid === c.connectionId)) { if (slots.length >= 4) { const ai = slots.findIndex(s => s.type === 'ai'); if (ai < 0) { c.send({ t: 'full' }); return; } slots.splice(ai, 1); } slots.push({ type: 'net', cid: c.connectionId, name: String(d.name || '손님').slice(0, 8), skin: freeSkin(d.skin | 0), inp: {}, seen: {} }); AUDIO.fx('spawn'); const me = slots[slots.length - 1]; if (S && !attract && !S.over) { const ch = S.chefs.find(h => h.left && h.name === me.name); if (ch) { ch.own = me.cid; ch.bot = false; ch.left = 0; ch.work = -1; } } c.send({ t: 'log', a: chat.slice(-25) }); sysChat(me.name + '님이 들어왔어요'); drawLobby(); syncRoom(); }
         const s = slots.find(s => s.cid === c.connectionId); if (!s) return;
+        if (d.t === 'chat') return hostChat(s, d.x);
         if (d.t === 'in') { const n = v => Math.max(-1, Math.min(1, +v || 0)); s.inp = { x: n(d.x), y: n(d.y), actH: !!d.h, pick: d.p | 0, act: d.a | 0, cut: d.k | 0, thr: d.r | 0, dash: d.d | 0, em: d.e | 0, sw: d.w | 0 }; }
       },
-      leave(c) { const i = slots.findIndex(s => s.cid === c.connectionId); if (i < 0) return; toast(slots[i].name + ' 퇴장'); if (S && !attract) S.chefs.forEach(ch => { if (ch.own === slots[i].cid) { ch.bot = true; ch.own = 'ai'; ch.left = 1; } }); slots.splice(i, 1); drawLobby(); syncRoom(); },
+      leave(c) { const i = slots.findIndex(s => s.cid === c.connectionId); if (i < 0) return; const gone = slots[i].name; if (S && !attract) S.chefs.forEach(ch => { if (ch.own === slots[i].cid) { ch.bot = true; ch.own = 'ai'; ch.left = 1; } }); slots.splice(i, 1); sysChat(gone + '님이 나갔어요'); drawLobby(); syncRoom(); },
     });
-    slots = []; addLocal('kb1'); lobby();
+    chat = []; chatOn = true; slots = []; addLocal('kb1'); lobby();
   } catch (e) { toast(e.message || '방을 만들지 못했어요'); } $('#mk').disabled = NET.blocked;
 };
 $('#join').onclick = async () => {
   const code = $('#code').value.trim().toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(code)) return toast('방 코드 5자리를 입력하세요'); $('#join').disabled = true; toast('방에 들어가는 중…');
   try { await NET.join(code, { data: onHost, end() { if (NET.role !== 'client') return; toast('방이 닫혔어요'); home(); } }); NET.send({ t: 'hi', name: myName(), skin: store.d.skin }); sess.set('kitchen_room', code); sess.set('kitchen_name', myName()); } catch (e) { toast(e.message); } $('#join').disabled = NET.blocked;
 };
-function syncRoom() { if (NET.role === 'host') NET.conns.forEach(c => c.open && c.send({ t: 'room', you: c.connectionId, slots: slots.map(s => ({ type: s.type, name: s.name, skin: s.skin, cid: s.cid })), li, mode, play: !attract })); }
+function syncRoom() { if (NET.role === 'host') NET.conns.forEach(c => c.open && c.send({ t: 'room', you: c.connectionId, slots: slots.map(s => ({ type: s.type, name: s.name, skin: s.skin, cid: s.cid })), li, mode, chatOn, play: !attract })); }
 function onHost(d) { // 참가자가 방장에게서 받는 메시지
   if (d.t === 'full') { toast('방이 꽉 찼어요'); return home(); }
-  if (d.t === 'room') { room = d; slots = d.slots; li = d.li; mode = d.mode; if (!d.play && screen !== 'lobby') { if (!attract) startAttract(); show('lobby'); } drawLobby(); }
+  if (d.t === 'chat' && d.m) return putChat(d.m);
+  if (d.t === 'log') { chat = d.a || []; return drawChat(); }
+  if (d.t === 'note') return toast(d.x);
+  if (d.t === 'room') { room = d; chatOn = d.chatOn !== false; slots = d.slots; li = d.li; mode = d.mode; if (!d.play && screen !== 'lobby') { if (!attract) startAttract(); show('lobby'); } drawLobby(); }
   if (d.t === 's') { if (!room) return; const st = d.S, fresh = attract || !S || S.gid !== st.gid; if (fresh) { attract = false; S = st; view.lastEv = 0; pred = null; lastSec = 99; show('play'); drawHud(true); } else if (st.t >= S.t - .01 || st.wait > 0) { S = st; } age = 0; if (S.over && screen === 'play') setTimeout(() => S && S.over && result(), 1600), screen = 'ending'; }
 }
 
@@ -1475,7 +1488,7 @@ function drawLobby() {
   for (let i = 0; i < 4; i++) {
     const s = slots[i]; if (!s) { h += host ? `<button class="slot add" data-add="1"><b>+</b><span>AI 셰프 부르기</span></button>` : `<div class="slot add"><span>빈자리</span></div>`; continue; }
     const me = s.type === 'local' || (room && s.cid === room.you);
-    h += `<div class="slot" style="--c:${PCOL[i]}"><img src="${view.icons['chef' + s.skin]}" alt=""><div><b>${esc(s.name)}</b><span>${s.type === 'ai' ? 'AI 셰프' : s.type === 'net' ? (me ? '나' : '온라인') : s.dev === 'kb2' ? '방향키' : s.dev === 'kb1' ? (online() ? '방장' : '나') : '게임패드'}</span></div>${host && i ? `<button class="x" data-rm="${i}" aria-label="내보내기">✕</button>` : ''}</div>`;
+    h += `<div class="slot" style="--c:${PCOL[i]}"><img src="${view.icons['chef' + s.skin]}" alt=""><div><b>${esc(s.name)}</b><span>${s.type === 'ai' ? 'AI 셰프' : s.type === 'net' ? (me ? '나' : '온라인') : s.dev === 'kb2' ? '방향키' : s.dev === 'kb1' ? (online() ? '방장' : '나') : s.dev ? '게임패드' : '방장'}</span></div>${host && i ? `<button class="x" data-rm="${i}" aria-label="내보내기">✕</button>` : ''}</div>`;
   }
   $('#slots').innerHTML = h;
   $('#slotnote').textContent = slots.length === 1 && !online() ? `혼자면 셰프 두 명을 ${touch ? '교대 버튼으' : 'R 키'}로 번갈아 조종해요.` : touch ? '' : host ? '게임패드는 A 버튼을 누르면 자리에 앉아요.' : '방장이 스테이지를 고르고 있어요.';
@@ -1485,8 +1498,17 @@ function drawLobby() {
   $('#worlds').innerHTML = SIM.WORLDS.map((w, k) => `<button class="${k === world ? 'on' : ''}" data-w="${k}"><b>${w[1]}</b><span>${w[2]}</span></button>`).join(''); $('#total').textContent = `★ ${tot} / 90`; $('#all').hidden = !host || online() || !!store.d.all;
   $('#levels').innerHTML = SIM.LEVELS.slice(world * 5, world * 5 + 5).map((l, j) => { const i = world * 5 + j; const b = (mode === 'story' ? store.d.best : store.d.endless)[l.id], un = unlocked(i); return `<button class="lv${i === li ? ' on' : ''}${un ? '' : ' lock'}" data-l="${i}" ${host && un ? '' : 'aria-disabled="true"'}><img src="${SHOTS[i]}" alt=""><span class="nm">${i + 1}. ${l.ko}</span><span class="tg">${tags(l).map(t => `<u>${t}</u>`).join('')}</span><span class="st">${un ? (mode === 'story' ? stars(b ? b.st : 0) : b ? '최고 ' + b.s : '기록 없음') : '앞에서 ★ 1개 필요'}</span></button>`; }).join('');
   const np = Math.max(1, slots.length), g = SIM.starGoals(li, np);
-  $('#lvinfo').innerHTML = `<h2>${li + 1}. ${L.ko}</h2><p>${L.desc}</p><p class="goal">${mode === 'story' ? `제한 시간 ${Math.floor(L.time / 60)}분 ${L.time % 60 ? L.time % 60 + '초' : ''} · 목표 ★ ${g[0]} ★★ ${g[1]} ★★★ ${g[2]}` : '75초로 시작, 요리를 낼 때마다 시간이 늘어나요. 얼마나 버틸까요?'}</p><div class="recs">${menuAll(L).map(recHtml).join('')}</div>`;
+  $('#lvinfo').innerHTML = `<h2>${li + 1}. ${L.ko}</h2><p>${L.desc}</p><p class="goal">${mode === 'story' ? `제한 시간 ${Math.floor(L.time / 60)}분 ${L.time % 60 ? L.time % 60 + '초' : ''} · 목표 ★ ${g[0]} ★★ ${g[1]} ★★★ ${g[2]}` : '75초로 시작, 요리를 낼 때마다 시간이 늘어나요. 얼마나 버틸까요?'}</p>`; $('#guide').innerHTML = guideHtml(); drawChat();
   $('#go').disabled = !host; $('#go').textContent = host ? '영업 시작' : '방장을 기다리는 중'; for (const b of document.querySelectorAll('[data-mode]')) { b.classList.toggle('on', b.dataset.mode === mode); b.disabled = !host; }
+}
+const FLOW = [['tomato', '재료 집기'], ['board', '도마에서 썰기'], ['v_pan', '굽기·끓이기'], ['plate', '접시에 담기'], ['burger', '서빙 창구로'], ['dirty', '빈 접시 씻기']];
+function guideHtml() {
+  const two = twoKeys(), pad = slots.some(s => s.type === 'local' && (s.dev || '').startsWith('gp')), k = (...a) => a.map(x => `<kbd>${x}</kbd>`).join(''), col = (t, r) => `<div class="kc">${t ? `<b>${t}</b>` : ''}${r.map(([a, b]) => `<p>${a}<span>${b}</span></p>`).join('')}</div>`;
+  const c = []; if (touch) c.push(col('', [[k('왼쪽 원'), '이동'], [k('집기'), '집기·놓기'], [k('썰기'), '썰기·설거지, 재료를 들면 던지기'], [k('대시'), '빠르게 이동']]));
+  else if (two) { c.push(col('1P', [[k('WASD'), '이동'], [k('F'), '집기·놓기'], [k('G'), '썰기·설거지·던지기'], [k('H'), '대시']])); c.push(col('2P', [[k('방향키'), '이동'], [k(','), '집기·놓기'], [k('.'), '썰기·설거지·던지기'], [k('/'), '대시']])); }
+  else c.push(col('', [[k('방향키'), '이동'], [k('Q'), '집기·놓기'], [k('W'), '썰기·설거지'], [k('E'), '던지기 (재료를 들고 누르면 조준, 떼면 발사)'], [k('스페이스'), '대시'], ...(slots.length === 1 && !online() ? [[k('R'), '셰프 교대']] : []), ...(online() ? [[k('Enter'), '채팅']] : [])]));
+  if (pad) c.push(col('게임패드', [[k('스틱'), '이동'], [k('A'), '집기·놓기'], [k('X'), '썰기·설거지·던지기'], [k('B'), '대시']]));
+  return `<h3>조작법</h3><div class="kcs">${c.join('')}</div><h3>게임 방법</h3><div class="flow">${FLOW.map(f => `<span><img src="${view.icons[f[0]]}" alt="">${f[1]}</span>`).join('')}</div><p class="tipz">다 익은 음식을 안 빼면 타고, 더 두면 불이 나요. 불은 소화기로, 탄 음식은 쓰레기통으로!</p>`;
 }
 let pickWorld = null; const menuAll = L => [...new Set([...Object.keys(L.menu), ...Object.keys(L.menu2 || {})])];
 const tags = l => [l.boss && '거대 손님', l.cat && '고양이', l.boat && '갈라지는 배', l.blocks && l.blocks[0].raft && '뗏목', l.blocks && l.blocks[0].slide && '움직이는 조리대', l.portals && '포털', l.wind && '돌풍', l.ice && '얼음', l.dark && '정전', l.crumble && '무너지는 바닥', l.lowg && '무중력', l.rush && '러시', l.menu2 && '메뉴 교체', l.map.some(r => r.includes(')')) && '무빙워크', l.map.some(r => r.includes('>')) && '벨트'].filter(Boolean).slice(0, 2);
@@ -1506,13 +1528,35 @@ $('#copy').onclick = async () => { const u = joinUrl(); try { await navigator.cl
 $('#go').onclick = () => { if (isHost()) start(); };
 for (const b of document.querySelectorAll('.snd')) b.onclick = () => { AUDIO.init(); const on = AUDIO.toggle(); document.querySelectorAll('.snd').forEach(x => x.textContent = on ? '소리 켜짐' : '소리 꺼짐'); };
 
+// ---------- 채팅 (온라인 방) ----------
+// 참가자 → 방장 → 모두. 방장이 길이와 도배를 검사하고, 늦게 들어온 사람에게는 최근 대화를 보내 준다
+let chat = [], chatOn = true; const clean = x => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+function putChat(m) { chat.push(m); if (chat.length > 40) chat.shift(); if (m.own && S && !attract) { const c = S.chefs.find(c => c.own === m.own); if (c) view.says[c.id] = { x: m.x, t: 4.5 }; } if (!m.sys) AUDIO.fx('drop'); m.at = Date.now(); drawChat(); }
+function hostChat(slot, x) { x = clean(x); if (!x || !slot) return; const t = Date.now(); slot.ct = (slot.ct || []).filter(v => t - v < 5000); if (slot.ct.length >= 5) { const m = '조금 천천히 보내 주세요'; if (slot.cid) { const c = NET.conns.find(c => c.connectionId === slot.cid); c && c.send({ t: 'note', x: m }); } else toast(m); return; } slot.ct.push(t); if (!chatOn && slot.cid) return; const m = { n: slot.name, c: slots.indexOf(slot), own: slot.cid || slot.dev, x }; NET.all({ t: 'chat', m }); putChat({ ...m }); }
+function sysChat(x) { const m = { sys: 1, x }; NET.all({ t: 'chat', m }); putChat({ ...m }); }
+function sendChat(x) { x = clean(x); if (!x || !online()) return; if (isHost()) hostChat(slots.find(s => s.type === 'local'), x); else if (!chatOn) toast('방장이 채팅을 꺼 두었어요'); else NET.send({ t: 'chat', x }); }
+const line = m => { const d = document.createElement('div'); if (m.sys) { d.className = 'sys'; d.textContent = m.x; return d; } const b = document.createElement('b'); b.textContent = m.n; b.style.color = ['#ff8a7a', '#7ab8ff', '#6fe08f', '#ffc94d'][m.c] || '#fff'; d.append(b, ' ' + m.x); return d; };
+function drawChat() {
+  $('#chatbox').hidden = !online(); $('#chat').hidden = !online(); $('#lwb').classList.toggle('on', !!online()); $('#chatoff').hidden = !isHost(); $('#chatoff').textContent = chatOn ? '채팅 끄기' : '채팅 켜기';
+  for (const i of [$('#cin'), $('#gin')]) { i.disabled = !chatOn && !isHost(); i.placeholder = chatOn ? '메시지 입력' : isHost() ? '채팅이 꺼져 있어요 (방장만 가능)' : '방장이 채팅을 껐어요'; }
+  const L = $('#clog'); L.replaceChildren(...(chat.length ? chat.map(line) : [line({ sys: 1, x: '같이 요리할 사람들과 이야기해 보세요' })])); L.scrollTop = 1e6; $('#glog').replaceChildren(...chat.slice(-5).filter(m => Date.now() - (m.at || 0) < 9000 || $('#chat').classList.contains('open')).map(line));
+}
+setInterval(() => { if (online() && screen === 'play') drawChat(); }, 1500);
+function openChat() { if (!online()) return; $('#chat').classList.add('open'); for (const k in keys) delete keys[k]; drawChat(); $('#gin').focus(); }
+function closeChat() { $('#chat').classList.remove('open'); $('#gin').value = ''; $('#gin').blur(); drawChat(); }
+$('#cform').onsubmit = e => { e.preventDefault(); sendChat($('#cin').value); $('#cin').value = ''; };
+$('#gform').onsubmit = e => { e.preventDefault(); sendChat($('#gin').value); closeChat(); };
+$('#gin').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeChat(); } }); $('#gin').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('#gin')) $('#chat').classList.remove('open'); }, 150));
+$('#cbtn').onclick = openChat; $('#chatoff').onclick = () => { chatOn = !chatOn; sysChat(chatOn ? '방장이 채팅을 켰어요' : '방장이 채팅을 껐어요'); syncRoom(); drawChat(); };
+
 // ---------- 게임 시작 ----------
 function start() {
   const ch = []; for (const s of slots) ch.push({ own: s.type === 'net' ? s.cid : s.type === 'ai' ? 'ai' : s.dev, bot: s.type === 'ai', name: s.name, skin: s.skin });
   const solo = slots.length === 1 && !online(); if (solo) ch.push({ own: 'kb1', name: '조수', skin: freeSkin() });
-  attract = false; S = SIM.create(li, ch, { mode, np: slots.length }); S.gid = Math.random(); S.wait = 6.5; mems = {}; view.lastEv = 0; acc = 0; lastSec = 99; swapIdx = 0; for (const k in devs) { const d = devs[k]; d.pick = d.act = d.cut = d.thr = d.dash = d.swap = 0; } prevCount = {}; for (const s of slots) if (s.type === 'net') s.seen = { ...s.inp };
-  show('play'); drawHud(true); syncRoom(); AUDIO.init();
+  attract = false; S = SIM.create(li, ch, { mode, np: slots.length }); S.gid = Math.random(); S.wait = 3; S.brief = 1; briefAt = Date.now(); mems = {}; view.lastEv = 0; acc = 0; lastSec = 99; swapIdx = 0; for (const k in devs) { const d = devs[k]; d.pick = d.act = d.cut = d.thr = d.dash = d.swap = 0; } prevCount = {}; for (const s of slots) if (s.type === 'net') s.seen = { ...s.inp };
+  show('play'); drawHud(true); syncRoom(); AUDIO.init(); drawChat();
 }
+let briefAt = 0; function skipBrief() { if (!S || !S.brief || !isHost() || Date.now() - briefAt < 500) return; S.brief = 0; S.wait = 3; for (const k in devs) { const d = devs[k]; d.em = 0; } AUDIO.fx('ui'); }
 let swapIdx = 0, prevCount = {}; const ownIdx = o => S.chefs.filter(c => c.own === o).map(c => c.id);
 function gather() { // 모든 자리의 입력을 셰프별로 모으기
   const out = {}; const edge = (id, src, c) => { const p = prevCount[id] || (prevCount[id] = { pick: src.pick, act: src.act, cut: src.cut, thr: src.thr, dash: src.dash, em: 0 }); out[c] = { x: src.x, y: src.y, actH: src.actH, pick: src.pick !== p.pick, act: src.act !== p.act, cut: src.cut !== p.cut, thr: src.thr !== p.thr, dash: src.dash !== p.dash, em: src.em }; p.pick = src.pick; p.act = src.act; p.cut = src.cut; p.thr = src.thr; p.dash = src.dash; };
@@ -1527,7 +1571,7 @@ const mine = () => { if (!S || attract) return []; if (NET.role === 'client') re
 const DT = 1 / 60; let last = 0, emN = 0, lastIn = '', inT = 0;
 function hostStep(dt) {
   acc = Math.min(acc + dt, .25); let inp = attract ? {} : gather(), first = true;
-  while (acc >= DT) { acc -= DT; const I = {}; for (const k in inp) I[k] = first ? inp[k] : { ...inp[k], pick: false, act: false, cut: false, thr: false, dash: false, em: 0 }; if (S.wait > 1 && S.wait < 5.6 && Object.values(I).some(i => i.pick)) S.wait = Math.min(S.wait, 3.2); if (!(S.wait > 0)) for (const c of S.chefs) if (c.bot) I[c.id] = BOT.input(S, c, mems, DT); SIM.step(S, I, DT); first = false; }
+  while (acc >= DT) { acc -= DT; const I = {}; for (const k in inp) I[k] = first ? inp[k] : { ...inp[k], pick: false, act: false, cut: false, thr: false, dash: false, em: 0 }; if (!(S.wait > 0)) for (const c of S.chefs) if (c.bot) I[c.id] = BOT.input(S, c, mems, DT); SIM.step(S, I, DT); first = false; }
   if (first && !attract) for (const k in inp) { const i = inp[k], own = S.chefs[k].own; if (i.pick) prevCount[own].pick--; if (i.act) prevCount[own].act--; if (i.cut) prevCount[own].cut--; if (i.thr) prevCount[own].thr--; if (i.dash) prevCount[own].dash--; } // 이번 프레임에 스텝이 없었으면 입력을 다음으로 넘김
 }
 const round = (k, v) => typeof v === 'number' && k !== 'gid' ? Math.round(v * 1000) / 1000 : v;
@@ -1547,7 +1591,7 @@ setInterval(() => { if (document.hidden && NET.role === 'host' && S && !attract)
 // ---------- 게임 화면 표시 ----------
 let hudKey = '';
 function drawHud(reset) {
-  if (reset) { hudKey = ''; $('#tickets').innerHTML = ''; $('#brief').hidden = false; $('#brief').innerHTML = `<h2>${S.li + 1}. ${SIM.LEVELS[S.li].ko}</h2><p>${SIM.LEVELS[S.li].desc}</p><div class="recs">${menuAll(SIM.LEVELS[S.li]).map(recHtml).join('')}</div>`; const bo = SIM.LEVELS[S.li].boss; $('#boss').hidden = !bo; if (bo) $('#bossn').textContent = bo[1]; $('#tswap').hidden = !(S.chefs.length === 2 && S.np === 1); }
+  if (reset) { hudKey = ''; $('#tickets').innerHTML = ''; $('#brief').hidden = false; $('#brief').innerHTML = `<h2>${S.li + 1}. ${SIM.LEVELS[S.li].ko}</h2><p>${SIM.LEVELS[S.li].desc}</p><h3>오늘의 레시피</h3><div class="recs">${menuAll(SIM.LEVELS[S.li]).map(recHtml).join('')}</div>${isHost() ? `<button class="pri" id="skip">다 봤어요, 시작!${touch ? '' : ' <small>스페이스</small>'}</button>` : '<p class="wt">방장이 넘기면 바로 시작해요</p>'}`; if ($('#skip')) $('#skip').onclick = skipBrief; const bo = SIM.LEVELS[S.li].boss; $('#boss').hidden = !bo; if (bo) $('#bossn').textContent = bo[1]; $('#tswap').hidden = !(S.chefs.length === 2 && S.np === 1); }
   const box = $('#tickets'), ids = S.orders.map(o => o.id);
   for (const el of [...box.children]) if (!ids.includes(+el.dataset.id) && !el.classList.contains('out')) { el.classList.add('out'); setTimeout(() => el.remove(), 260); }
   for (const o of S.orders) { let el = box.querySelector(`[data-id="${o.id}"]:not(.out)`); if (!el) { const r = SIM.RECIPES[o.r]; el = document.createElement('div'); el.className = 'tk' + (o.v ? ' vip' : ''); el.dataset.id = o.id; el.innerHTML = `<div class="pb"><i></i></div><img class="dish" src="${view.icons[o.r]}" alt="${r.ko}"><div class="ti">${r.parts.map(p => `<span><img src="${view.icons[p.n]}" alt="">${p.v ? `<img class="tool" src="${view.icons['v_' + p.v]}" alt="">` : ''}</span>`).join('')}</div>`; box.append(el); } const f = Math.max(0, o.left / o.max), b = el.querySelector('i'); b.style.width = f * 100 + '%'; b.style.background = f > .5 ? '#2fbf5b' : f > .25 ? '#ffb41f' : '#ff3b20'; el.classList.toggle('hurry', f < .2); }
@@ -1555,9 +1599,9 @@ function drawHud(reset) {
     hudKey = k; const bs = SIM.LEVELS[S.li].boss; if (bs) { $('#bossf').style.width = S.fed / bs[2] * 100 + '%'; $('#bosst').textContent = S.fed + '/' + bs[2] + (S.full ? ` · 만족 ${S.full}번` : ''); } $('#score').textContent = S.score; $('#combo').textContent = S.combo > 1 ? `콤보 x${S.combo}` : ''; $('#time').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); $('#clock').classList.toggle('hot', sec <= 30);
     if (sec <= 10 && sec > 0 && sec !== lastSec && !(S.wait > 0)) AUDIO.fx('count'); lastSec = sec; const g = SIM.starGoals(S.li, S.np); $('#goal').innerHTML = S.mode === 'story' ? stars(SIM.stars(S.li, S.np, S.score)) + `<small>${S.score < g[2] ? '다음 ' + g.find(v => S.score < v) : '최고!'}</small>` : `<small>${S.served}그릇</small>`;
   }
-  const c = $('#count'), w = S.wait > 0 ? Math.ceil(S.wait) : 0; $('#brief').hidden = !(S.wait > 3); const txt = w > 3 ? '' : w > 0 ? String(w) : S.t < .9 && !S.over ? '영업 시작!' : S.over ? '영업 종료!' : ''; if (c.textContent !== txt) { c.textContent = txt; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (w > 0 && w <= 3) AUDIO.fx('count'); else if (txt === '영업 시작!') AUDIO.fx('go'); }
+  const c = $('#count'), w = S.wait > 0 ? Math.ceil(S.wait) : 0; $('#brief').hidden = !S.brief; const txt = S.brief ? '' : w > 0 ? String(w) : S.t < .9 && !S.over ? '영업 시작!' : S.over ? '영업 종료!' : ''; if (c.textContent !== txt) { c.textContent = txt; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (w > 0 && w <= 3) AUDIO.fx('count'); else if (txt === '영업 시작!') AUDIO.fx('go'); }
   const wt = !(S.wait > 0) && !S.over ? SIM.warn(S) : '', we = $('#warn'); if (we.textContent !== wt) { we.textContent = wt; if (wt) AUDIO.fx('expire'); } we.hidden = !wt;
-  AUDIO.music(!(S.wait > 3) && !S.over && !paused, S.left < 30);
+  AUDIO.music(!S.brief && !S.over && !paused, S.left < 30);
 }
 function togglePause() { if (attract || S.over) return; document.activeElement && document.activeElement.blur(); paused = !paused; $('#pause').hidden = !paused; $('#pnote').textContent = online() ? '온라인 방에서는 게임이 멈추지 않아요.' : ''; $('#quit').textContent = online() ? (isHost() ? '준비실로 (모두)' : '방 나가기') : '그만하기'; $('#retry').hidden = !isHost(); }
 $('#pbtn').onclick = togglePause; $('#resume').onclick = togglePause; $('#retry').onclick = () => start(); $('#quit').onclick = () => { AUDIO.music(false); if (NET.role === 'client') home(); else lobby(); };

@@ -33,7 +33,7 @@ button:active{transform:translateY(3px)}button:disabled{opacity:.5;cursor:defaul
 .row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
 input{border:2px solid #cdd5dc;border-radius:14px;min-height:46px;padding:0 14px;background:#fff;width:100%;user-select:text;-webkit-user-select:text}
 #skins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.skin{padding:4px 0 6px;background:#eef2f4;box-shadow:none;display:grid;justify-items:center;border:3px solid transparent}.skin img{width:100%;max-width:74px}.skin.on{background:#ffe9a8;border-color:var(--yel)}.skin span{font-size:14px;line-height:1}
-#netmsg{font-size:14px;color:#55606c;margin:8px 0 0}.ft{display:flex;gap:8px;margin-top:14px}.ft button{min-height:40px;font-size:15px;padding:0 14px;background:#eef2f4;box-shadow:none}
+#netmsg{font-size:14px;color:#55606c;margin:8px 0 0}.ft{display:flex;gap:8px;margin-top:14px}.ft{flex-wrap:wrap}.ft a{display:grid;place-items:center;color:var(--ink);text-decoration:none;border-radius:14px}.ft button,.ft a{min-height:40px;font-size:15px;padding:0 14px;background:#eef2f4;box-shadow:none}
 #how{position:fixed;inset:0;z-index:20;background:rgba(27,36,48,.72);display:grid;place-items:center;padding:16px;overflow:auto}#how>div,#pause>div{background:#fff;border-radius:24px;padding:24px;width:min(620px,100%)}
 #how h2{margin:0 0 10px;font-size:28px;font-weight:400}#how table{width:100%;border-collapse:collapse}#how td,#how th{padding:7px 6px;text-align:left;border-top:2px solid #eef2f4;font-weight:400}#how th{color:var(--grn)}#how ul{margin:12px 0;padding-left:20px}
 @media(max-height:620px){.hp{padding:14px 18px}.hp h1{font-size:34px}.hp>p{display:none}.skin img{max-width:48px}}
@@ -44,9 +44,9 @@ input{border:2px solid #cdd5dc;border-radius:14px;min-height:46px;padding:0 14px
   <div id="skins"></div>
   <div class="row"><button class="pri" id="solo">혼자 하기</button><button class="grn" id="duo">한 화면 같이</button></div>
   <div class="row"><button id="mk">온라인 방 만들기</button></div>
-  <div class="row"><input id="code" maxlength="4" placeholder="방 코드" aria-label="방 코드" autocapitalize="characters" autocomplete="off"><button id="join">참가</button></div>
+  <div class="row"><input id="code" maxlength="5" placeholder="방 코드 5자리" aria-label="방 코드" autocapitalize="characters" autocomplete="off"><button id="join">참가</button></div>
   <p id="netmsg"></p>
-  <div class="ft"><button id="hbtn">조작법</button><button class="snd">소리 켜짐</button></div>
+  <div class="ft"><a id="more" href="index.html">다른 게임 고르기</a><button id="hbtn">조작법</button><button class="snd">소리 켜짐</button></div>
 </div></div>
 <div id="how" hidden><div><h2>조작법</h2><table>
 <tr><th></th><th>혼자·온라인</th><th>같이 1P</th><th>같이 2P</th><th>게임패드</th></tr>
@@ -67,6 +67,7 @@ input{border:2px solid #cdd5dc;border-radius:14px;min-height:46px;padding:0 14px
 .slot.add{background:rgba(255,255,255,.72);justify-content:center;border-left:0}.slot.add b{font-size:28px;color:var(--grn)}.slot.add span{font-size:16px}.slot .x{min-height:36px;width:36px;padding:0;background:#eef2f4;box-shadow:none}
 .sl p{color:#fff;font-size:15px;margin:8px 2px}#kb2{width:100%;margin-top:8px}
 #worlds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px}#worlds button{min-height:54px;padding:4px 8px;border-radius:14px;line-height:1.15;background:rgba(255,255,255,.82);box-shadow:none}#worlds b{display:block;font-weight:400;font-size:18px}#worlds span{font-size:13px;color:#55606c}#worlds .on{background:var(--yel)}#worlds .on span{color:#5a4300}.tg{display:flex;flex-wrap:wrap;gap:3px;padding:3px 10px 0;min-height:24px}.tg u{text-decoration:none;font-size:13px;line-height:1.5;background:var(--ink);color:#fff;border-radius:8px;padding:0 7px}#total{color:var(--yel);font-size:20px}
+#qr{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px;margin-top:10px;line-height:1.3;font-size:15px}#qrimg{width:104px;height:104px;flex:none}#qrimg svg{width:100%;height:100%;display:block}
 #levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.lv{padding:0;display:block;overflow:hidden;text-align:left;border:4px solid #fff;border-radius:18px;height:auto}.lv img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover}.lv.on{border-color:var(--yel);background:var(--yel)}.lv .nm{display:block;padding:5px 10px 0;font-size:18px;line-height:1.2}.lv .st{display:block;padding:0 10px 6px;font-size:14px;color:#55606c}.lv.on .st{color:#5a4300}.lv.lock img{filter:grayscale(.55) brightness(.6)}
 .lv i,#goal i{font-style:normal;color:#c5ccd2;font-size:20px;line-height:1}.lv i.on{color:#ff9a00}.lv.on i:not(.on){color:#d9a520}.lv.on i.on{color:var(--red)}
 #lvinfo{background:#fff;border-radius:18px;padding:14px 18px;margin-top:12px}#lvinfo h2{margin:0;font-size:24px;font-weight:400}#lvinfo p{margin:2px 0}.goal{color:var(--grn)}
@@ -77,7 +78,7 @@ input{border:2px solid #cdd5dc;border-radius:14px;min-height:46px;padding:0 14px
 </style>
 <div class="scr" id="s-lobby" hidden><div class="lw">
   <div class="lt"><button id="back">나가기</button><h1>오늘은 어디서 영업할까요?</h1><span id="total"></span><button id="all">전부 열기</button><div id="roombox"><span>방 코드</span><span id="roomcode"></span><button id="copy">링크 복사</button></div><button data-mode="story" class="on">스테이지</button><button data-mode="endless">무한 영업</button></div>
-  <div class="sl"><div id="slots"></div><button id="kb2">키보드 2P 추가</button><p id="slotnote"></p></div>
+  <div class="sl"><div id="slots"></div><button id="kb2">키보드 2P 추가</button><p id="slotnote"></p><div id="qr" hidden><div id="qrimg"></div><span>휴대폰으로 찍으면<br>바로 들어와요</span></div></div>
   <div><div id="worlds"></div><div id="levels"></div><div id="lvinfo"></div><button class="pri" id="go">영업 시작</button></div>
 </div></div>
 
@@ -1335,7 +1336,7 @@ const NET = {
   async host(cb) {
     await this.lib(); this.close(); this.role = 'host';
     for (let k = 0; k < 4; k++) {
-      const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random() * 23 | 0]).join('');
+      const code = Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join('');
       try { await new Promise((ok, no) => { const p = this.peer = new Peer(this.PRE + code, this.opts); const to = setTimeout(() => no(new Error('서버가 응답하지 않아요')), 12000); p.on('open', () => { clearTimeout(to); ok(); }); p.on('error', e => { clearTimeout(to); no(e); }); }); this.code = code; break; }
       catch (e) { this.peer && this.peer.destroy(); if (e.type !== 'unavailable-id' || k === 3) { this.close(); throw e; } }
     }
@@ -1370,6 +1371,7 @@ const store = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem('wd
 const view = new View($('#gl'), $('#hud'));
 const touch = matchMedia('(pointer:coarse)').matches; if (touch) document.body.classList.add('touch');
 
+const from = (() => { try { return { room: sessionStorage.getItem('kitchen_room'), name: sessionStorage.getItem('kitchen_name') }; } catch (e) { return {}; } })();
 let screen = 'load', S = null, mems = {}, paused = false, li = 0, mode = 'story', attract = true, acc = 0, snapAcc = 0, lastSec = 0, pred = null, age = 0, menuSpec = false;
 // 자리 4개: {type:'local'|'net'|'ai', dev, name, skin, cid}
 let slots = [], room = null; // room: 참가자가 받은 방 정보
@@ -1420,7 +1422,9 @@ function show(n) { screen = n; document.body.dataset.s = n; for (const e of docu
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
 const myName = () => store.d.name || '셰프';
 function startAttract() { attract = true; const i = [0, 5, 11, 15, 20, 26][Math.random() * 6 | 0]; S = SIM.create(i, [0, 1, 2, 3].map(k => ({ bot: 1, skin: k })), { np: 3 }); mems = {}; view.lastEv = 0; AUDIO.music(false); }
-function home() { if (NET.role) NET.close(); slots = []; room = null; S = null; startAttract(); show('home'); drawHome(); }
+// 로비(index.html)가 넘겨준 이름·방 코드. 다른 게임들과 같은 방식: sessionStorage의 kitchen_name / kitchen_room
+const sess = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { } } };
+function home() { sess.set('kitchen_room', null); if (NET.role) NET.close(); slots = []; room = null; S = null; startAttract(); show('home'); drawHome(); }
 function drawHome() {
   $('#name').value = store.d.name; $('#skins').innerHTML = SKINS.map((s, i) => `<button class="skin${store.d.skin === i ? ' on' : ''}" data-i="${i}" aria-label="${s[1]}"><img src="${view.icons['chef' + i]}" alt=""><span>${s[1]}</span></button>`).join('');
   $('#netmsg').textContent = NET.blocked ? '이 미리보기 창에서는 온라인 방이 막혀 있어요. 파일을 GitHub Pages에 올리면 바로 열립니다.' : '방 코드만 알려주면 최대 4명이 함께 요리해요.'; $('#mk').disabled = $('#join').disabled = NET.blocked;
@@ -1434,30 +1438,31 @@ $('#duo').onclick = () => { slots = []; addLocal('kb1'); if (!touch) addLocal('k
 function lobby() { if (!attract) startAttract(); show('lobby'); drawLobby(); syncRoom(); }
 
 $('#mk').onclick = async () => {
+  const nm = $('#name').value.trim().slice(0, 8); if (nm) { store.d.name = nm; store.save(); } // 로비가 이름칸을 채우고 눌러 줌
   $('#mk').disabled = true; toast('방을 만드는 중…');
   try {
     await NET.host({
       join(c) { c.on('close', () => { }); },
       data(c, d) {
         if (!d || typeof d !== 'object') return;
-        if (d.t === 'hi') { if (slots.length >= 4) { const ai = slots.findIndex(s => s.type === 'ai'); if (ai < 0) { c.send({ t: 'full' }); return; } slots.splice(ai, 1); } slots.push({ type: 'net', cid: c.connectionId, name: String(d.name || '손님').slice(0, 8), skin: freeSkin(d.skin | 0), inp: {}, seen: {} }); AUDIO.fx('spawn'); toast(slots[slots.length - 1].name + ' 입장!'); drawLobby(); syncRoom(); }
+        if (d.t === 'hi') { if (slots.length >= 4) { const ai = slots.findIndex(s => s.type === 'ai'); if (ai < 0) { c.send({ t: 'full' }); return; } slots.splice(ai, 1); } slots.push({ type: 'net', cid: c.connectionId, name: String(d.name || '손님').slice(0, 8), skin: freeSkin(d.skin | 0), inp: {}, seen: {} }); AUDIO.fx('spawn'); const me = slots[slots.length - 1]; if (S && !attract && !S.over) { const ch = S.chefs.find(h => h.left && h.name === me.name); if (ch) { ch.own = me.cid; ch.bot = false; ch.left = 0; ch.work = -1; } } toast(me.name + ' 입장!'); drawLobby(); syncRoom(); }
         const s = slots.find(s => s.cid === c.connectionId); if (!s) return;
         if (d.t === 'in') { const n = v => Math.max(-1, Math.min(1, +v || 0)); s.inp = { x: n(d.x), y: n(d.y), actH: !!d.h, pick: d.p | 0, act: d.a | 0, cut: d.k | 0, thr: d.r | 0, dash: d.d | 0, em: d.e | 0, sw: d.w | 0 }; }
       },
-      leave(c) { const i = slots.findIndex(s => s.cid === c.connectionId); if (i < 0) return; toast(slots[i].name + ' 퇴장'); if (S && !attract) S.chefs.forEach(ch => { if (ch.own === slots[i].cid) { ch.bot = true; ch.own = 'ai'; } }); slots.splice(i, 1); drawLobby(); syncRoom(); },
+      leave(c) { const i = slots.findIndex(s => s.cid === c.connectionId); if (i < 0) return; toast(slots[i].name + ' 퇴장'); if (S && !attract) S.chefs.forEach(ch => { if (ch.own === slots[i].cid) { ch.bot = true; ch.own = 'ai'; ch.left = 1; } }); slots.splice(i, 1); drawLobby(); syncRoom(); },
     });
     slots = []; addLocal('kb1'); lobby();
   } catch (e) { toast(e.message || '방을 만들지 못했어요'); } $('#mk').disabled = NET.blocked;
 };
 $('#join').onclick = async () => {
-  const code = $('#code').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(code)) return toast('영문 4글자 방 코드를 입력하세요'); $('#join').disabled = true; toast('방에 들어가는 중…');
-  try { await NET.join(code, { data: onHost, end() { if (NET.role !== 'client') return; toast('방이 닫혔어요'); home(); } }); NET.send({ t: 'hi', name: myName(), skin: store.d.skin }); } catch (e) { toast(e.message); } $('#join').disabled = NET.blocked;
+  const code = $('#code').value.trim().toUpperCase(); if (!/^[A-Z0-9]{5}$/.test(code)) return toast('방 코드 5자리를 입력하세요'); $('#join').disabled = true; toast('방에 들어가는 중…');
+  try { await NET.join(code, { data: onHost, end() { if (NET.role !== 'client') return; toast('방이 닫혔어요'); home(); } }); NET.send({ t: 'hi', name: myName(), skin: store.d.skin }); sess.set('kitchen_room', code); sess.set('kitchen_name', myName()); } catch (e) { toast(e.message); } $('#join').disabled = NET.blocked;
 };
 function syncRoom() { if (NET.role === 'host') NET.conns.forEach(c => c.open && c.send({ t: 'room', you: c.connectionId, slots: slots.map(s => ({ type: s.type, name: s.name, skin: s.skin, cid: s.cid })), li, mode, play: !attract })); }
 function onHost(d) { // 참가자가 방장에게서 받는 메시지
   if (d.t === 'full') { toast('방이 꽉 찼어요'); return home(); }
   if (d.t === 'room') { room = d; slots = d.slots; li = d.li; mode = d.mode; if (!d.play && screen !== 'lobby') { if (!attract) startAttract(); show('lobby'); } drawLobby(); }
-  if (d.t === 's') { const st = d.S, fresh = attract || !S || S.gid !== st.gid; if (fresh) { attract = false; S = st; view.lastEv = 0; pred = null; lastSec = 99; show('play'); drawHud(true); } else if (st.t >= S.t - .01 || st.wait > 0) { S = st; } age = 0; if (S.over && screen === 'play') setTimeout(() => S && S.over && result(), 1600), screen = 'ending'; }
+  if (d.t === 's') { if (!room) return; const st = d.S, fresh = attract || !S || S.gid !== st.gid; if (fresh) { attract = false; S = st; view.lastEv = 0; pred = null; lastSec = 99; show('play'); drawHud(true); } else if (st.t >= S.t - .01 || st.wait > 0) { S = st; } age = 0; if (S.over && screen === 'play') setTimeout(() => S && S.over && result(), 1600), screen = 'ending'; }
 }
 
 // ---------- 준비실 ----------
@@ -1474,7 +1479,7 @@ function drawLobby() {
   }
   $('#slots').innerHTML = h;
   $('#slotnote').textContent = slots.length === 1 && !online() ? `혼자면 셰프 두 명을 ${touch ? '교대 버튼으' : 'R 키'}로 번갈아 조종해요.` : touch ? '' : host ? '게임패드는 A 버튼을 누르면 자리에 앉아요.' : '방장이 스테이지를 고르고 있어요.';
-  $('#roombox').hidden = !online(); if (online()) $('#roomcode').textContent = NET.code;
+  $('#roombox').hidden = !online(); if (online()) { $('#roomcode').textContent = NET.code; drawQR(); } else $('#qr').hidden = true;
   $('#kb2').hidden = touch || !host || slots.some(s => s.dev === 'kb2') || slots.length >= 4;
   world = pickWorld != null ? pickWorld : L.world; shotsFor(world); const tot = SIM.LEVELS.reduce((a, l) => a + ((store.d.best[l.id] || {}).st || 0), 0);
   $('#worlds').innerHTML = SIM.WORLDS.map((w, k) => `<button class="${k === world ? 'on' : ''}" data-w="${k}"><b>${w[1]}</b><span>${w[2]}</span></button>`).join(''); $('#total').textContent = `★ ${tot} / 90`; $('#all').hidden = !host || online() || !!store.d.all;
@@ -1495,7 +1500,9 @@ $('#kb2').onclick = () => addLocal('kb2');
 $('#levels').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b || !isHost()) return; const i = +b.dataset.l; if (!unlocked(i)) return toast('앞 스테이지에서 별을 1개 이상 따면 열려요'); li = i; pickWorld = null; AUDIO.fx('ui'); drawLobby(); syncRoom(); });
 for (const b of document.querySelectorAll('[data-mode]')) b.onclick = () => { mode = b.dataset.mode; AUDIO.fx('ui'); drawLobby(); syncRoom(); };
 $('#back').onclick = $('#leave').onclick = home;
-$('#copy').onclick = async () => { const u = location.origin + location.pathname + '?room=' + NET.code; try { await navigator.clipboard.writeText(u); toast('초대 링크를 복사했어요'); } catch (e) { toast('방 코드: ' + NET.code); } };
+const joinUrl = () => location.origin + location.pathname + '?room=' + NET.code;
+function drawQR() { const q = $('#qr'); if (!isHost()) { q.hidden = true; return; } q.hidden = false; if (q.dataset.c === NET.code) return; if (typeof qrcode === 'undefined') { if (!drawQR.on) { drawQR.on = 1; const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'; s.onload = () => online() && drawQR(); document.head.append(s); } return; } const c = qrcode(0, 'M'); c.addData(joinUrl()); c.make(); q.dataset.c = NET.code; $('#qrimg').innerHTML = c.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+$('#copy').onclick = async () => { const u = joinUrl(); try { await navigator.clipboard.writeText(u); toast('초대 링크를 복사했어요'); } catch (e) { toast('방 코드: ' + NET.code); } };
 $('#go').onclick = () => { if (isHost()) start(); };
 for (const b of document.querySelectorAll('.snd')) b.onclick = () => { AUDIO.init(); const on = AUDIO.toggle(); document.querySelectorAll('.snd').forEach(x => x.textContent = on ? '소리 켜짐' : '소리 꺼짐'); };
 
@@ -1569,8 +1576,11 @@ addEventListener('resize', () => view.resize());
 (async () => {
   try { await view.load(f => $('#lp').style.width = f * 100 + '%'); if (document.fonts) await Promise.race([document.fonts.load('20px Jua', '가'), new Promise(r => setTimeout(r, 2500))]).catch(() => { }); view.resize(); }
   catch (e) { console.error(e); $('#lt').textContent = '3D 화면을 열지 못했어요. 크롬 최신 버전에서 다시 열어 주세요.'; return; }
-  home(); requestAnimationFrame(frame); const q = new URLSearchParams(location.search).get('room'); if (q && !NET.blocked) { $('#code').value = q.toUpperCase().slice(0, 4); toast('이름을 정하고 참가를 눌러 주세요'); }
+  home(); requestAnimationFrame(frame); if (NET.blocked) $('#more').hidden = true;
+  const q = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (q.length === 5 && !NET.blocked) { $('#code').value = q; const n = from.room === q && from.name; if (n) { store.d.name = n.slice(0, 8); store.save(); $('#name').value = store.d.name; $('#join').click(); } else toast('이름을 정하고 참가를 눌러 주세요'); }
 })();
+// 로비가 1초마다 읽어 가는 방 상태: 코드, 사람 수(AI 제외), 게임 중인지
+window.kitchenRoom = () => NET.role === 'host' && NET.code ? { code: NET.code, n: slots.filter(s => s.type !== 'ai').length, play: !attract && screen !== 'result' } : null;
 window.__G = { SIM, BOT, get S() { return S; }, set S(v) { S = v; }, view, store, start, NET, get slots() { return slots; }, get pred() { return pred; }, set li(v) { li = v; } };
 
 </script>
